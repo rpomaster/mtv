@@ -1,0 +1,33 @@
+{
+  "_leia_me": "Esta e a grade padrao do site: todo aparelho que abrir pela primeira vez comeca com ela. Para trocar, use o botao 💾 na aba Playlist do seu PC, abra o .json baixado, copie a parte \"playlist\" para ca e publique de novo.",
+  "playlist": [
+    {
+      "videoId": "I6kfin-UeAQ",
+      "artist": "BLINK-182",
+      "song": "Josie",
+      "album": "Dude Ranch",
+      "extra": "Cargo / MCA Records • 1997"
+    },
+    {
+      "videoId": "vabnZ9-ex7o",
+      "artist": "NIRVANA",
+      "song": "Come As You Are",
+      "album": "Nevermind",
+      "extra": "DGC Records • Dir. Kevin Kerslake • 1992"
+    },
+    {
+      "videoId": "6fVE8kSM43I",
+      "artist": "SLIPKNOT",
+      "song": "Duality",
+      "album": "Vol. 3: (The Subliminal Verses)",
+      "extra": "Roadrunner Records • 2004"
+    },
+    {
+      "videoId": "eBG7P-K-r1Y",
+      "artist": "FOO FIGHTERS",
+      "song": "Everlong",
+      "album": "The Colour and the Shape",
+      "extra": "Roswell / Capitol • Dir. Michel Gondry • 1997"
+    }
+  ]
+}

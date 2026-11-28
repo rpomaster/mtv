@@ -1,0 +1,3004 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MTV Retro Visualizer - Anos 90 (Edição Desktop + Legendas)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,600;0,700;0,800;0,900;1,700;1,800&family=Permanent+Marker&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0a0a0c;
+            --panel-bg: #141419;
+            --panel-border: #2a2a35;
+            --mtv-yellow: #ffd900;
+            --mtv-pink: #ff0055;
+            --mtv-cyan: #00e5ff;
+            --text-main: #f0f0f5;
+            --text-muted: #8a8a9e;
+
+            /* Overlay layout (controlled by the sliders) */
+            --inset: 0%;
+            --logo-x: 4.5;
+            --logo-y: 5;
+            --logo-size: 9;
+            --logo-opacity: 0.88;
+            --strap-x: 5;
+            --strap-y: 9;
+            --strap-scale: 1;
+            --lyr-x: 50;
+            --lyr-y: 16;
+            --lyr-scale: 1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Jost', sans-serif;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Bar */
+        header {
+            height: 54px;
+            background: #0f0f14;
+            border-bottom: 1px solid var(--panel-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            flex-shrink: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-badge {
+            background: linear-gradient(135deg, var(--mtv-pink), #ff7700);
+            color: #fff;
+            font-weight: 900;
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-size: 14px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .brand h1 {
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn {
+            background: #23232e;
+            color: #fff;
+            border: 1px solid #383847;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-family: 'Jost', sans-serif;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn:hover {
+            background: #2f2f3d;
+            border-color: #525266;
+        }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: default;
+        }
+
+        /* Thick focus ring: on a TV you need to see what the remote has selected */
+        .btn:focus-visible,
+        .tab-btn:focus-visible,
+        .form-control:focus-visible,
+        .file-pick:focus-visible,
+        .playlist-item:focus-visible {
+            outline: 3px solid var(--mtv-cyan);
+            outline-offset: 2px;
+        }
+
+        .btn-sm {
+            padding: 5px 9px;
+            font-size: 11px;
+        }
+
+        .btn-primary {
+            background: var(--mtv-pink);
+            border-color: #ff3377;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #e6004c;
+        }
+
+        .btn-yellow {
+            background: var(--mtv-yellow);
+            border-color: #ffe033;
+            color: #000;
+        }
+
+        .btn-yellow:hover {
+            background: #e6c300;
+        }
+
+        .btn-cyan {
+            background: #00b2c7;
+            border-color: #22d3e8;
+            color: #00232a;
+        }
+
+        .btn-cyan:hover {
+            background: #00c9e0;
+        }
+
+        /* Main Workspace */
+        .workspace {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .stage-container {
+            flex: 1;
+            background: #050507;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tv-screen {
+            width: 100%;
+            height: 100%;
+            max-width: 1600px;
+            aspect-ratio: 16 / 9;
+            background: #000;
+            position: relative;
+            overflow: hidden;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85), 0 0 0 2px #222;
+        }
+
+        /* Native & Fallback Fullscreen Styles */
+        .tv-screen:fullscreen,
+        .tv-screen:-webkit-full-screen,
+        body.tv-fullscreen-mode .tv-screen {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            max-width: none !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            z-index: 99999 !important;
+        }
+
+        body.tv-fullscreen-mode header,
+        body.tv-fullscreen-mode .sidebar,
+        body.tv-fullscreen-mode .transport-bar {
+            display: none !important;
+        }
+
+        .tv-screen.hide-cursor {
+            cursor: none !important;
+        }
+
+        #player-wrapper {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: auto;
+            z-index: 1;
+            transition: filter 0.4s ease;
+        }
+
+        #yt-player {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* Picture filters */
+        #player-wrapper.flt-vhs { filter: saturate(1.4) contrast(1.07) hue-rotate(-5deg) brightness(1.03); }
+        #player-wrapper.flt-warm { filter: sepia(0.22) saturate(1.25) contrast(1.05) brightness(1.02); }
+        #player-wrapper.flt-cold { filter: hue-rotate(12deg) saturate(1.1) contrast(1.1); }
+        #player-wrapper.flt-bw { filter: grayscale(1) contrast(1.18) brightness(1.05); }
+        #player-wrapper.flt-faded { filter: saturate(0.72) contrast(0.92) brightness(1.08); }
+        #player-wrapper.flt-super8 { filter: sepia(0.45) saturate(1.5) contrast(1.12) brightness(0.98); }
+        #player-wrapper.flt-neon { filter: saturate(1.9) contrast(1.15) hue-rotate(-12deg); }
+
+        /* CRT & Retro Overlays */
+        .crt-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 10;
+            background: linear-gradient(
+                rgba(18, 16, 16, 0) 50%,
+                rgba(0, 0, 0, 0.28) 50%
+            ), linear-gradient(
+                90deg,
+                rgba(255, 0, 0, 0.03),
+                rgba(0, 255, 0, 0.01),
+                rgba(0, 0, 255, 0.03)
+            );
+            background-size: 100% 4px, 6px 100%;
+        }
+
+        .crt-vignette {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 11;
+            box-shadow: inset 0 0 90px rgba(0,0,0,0.65);
+        }
+
+        @keyframes crtFlicker {
+            0%, 100% { opacity: 0.015; }
+            50% { opacity: 0.055; }
+        }
+
+        .crt-flicker {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 12;
+            background: #fff;
+            opacity: 0.02;
+            animation: crtFlicker 0.14s infinite steps(2);
+        }
+
+        /* Channel-change static burst */
+        @keyframes noiseShift {
+            0% { transform: translate(0, 0) scale(1.4); }
+            25% { transform: translate(-3%, 2%) scale(1.4); }
+            50% { transform: translate(2%, -2%) scale(1.4); }
+            75% { transform: translate(-2%, -3%) scale(1.4); }
+            100% { transform: translate(3%, 1%) scale(1.4); }
+        }
+
+        .static-noise {
+            position: absolute;
+            inset: 0;
+            z-index: 41;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.18s linear;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='220' height='220' filter='url(%23n)' opacity='0.85'/></svg>");
+            background-size: 42% auto;
+            mix-blend-mode: screen;
+        }
+
+        .static-noise.on {
+            opacity: 0.92;
+            animation: noiseShift 0.09s steps(1) infinite;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Safe area: in 4:3 mode everything moves inside the pillarboxed picture */
+        .safe-area {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: var(--inset);
+            right: var(--inset);
+            z-index: 20;
+            pointer-events: none;
+            transition: left 0.35s ease, right 0.35s ease;
+        }
+
+        /* MTV Bug / Logo */
+        .mtv-logo-bug {
+            position: absolute;
+            left: calc(var(--logo-x) * 1%);
+            top: calc(var(--logo-y) * 1%);
+            width: calc(var(--logo-size) * 1%);
+            min-width: 44px;
+            z-index: 20;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            opacity: var(--logo-opacity);
+        }
+
+        .mtv-logo-bug svg, .mtv-logo-bug img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .mtv-logo-bug.style-watermark {
+            filter: grayscale(100%) brightness(220%) contrast(150%);
+        }
+
+        .mtv-logo-bug.style-neon {
+            filter: drop-shadow(0 0 10px #00e5ff) drop-shadow(0 0 20px #ff0055);
+        }
+
+        .mtv-logo-bug.style-shadow {
+            filter: drop-shadow(3px 4px 6px rgba(0,0,0,0.9));
+        }
+
+        /* Program Badge */
+        .program-badge {
+            position: absolute;
+            top: 5.5%;
+            right: 3.5%;
+            z-index: 20;
+            pointer-events: none;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: clamp(12px, 1.4vw, 20px);
+            color: rgba(255, 255, 255, 0.75);
+            text-shadow: 2px 2px 0 #000;
+            background: rgba(0, 0, 0, 0.45);
+            padding: 4px 10px;
+            border-left: 3px solid var(--mtv-yellow);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        /* Classic MTV Lower-Third Strap (Kabel Style) */
+        .mtv-lower-third {
+            position: absolute;
+            bottom: calc(var(--strap-y) * 1%);
+            left: calc(var(--strap-x) * 1%);
+            z-index: 25;
+            pointer-events: none;
+            max-width: 88%;
+            font-size: calc(var(--strap-scale) * clamp(11px, 1.15vw, 21px));
+            opacity: 0;
+            transform: translateY(16px);
+            transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .mtv-lower-third.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .kabel-line {
+            font-family: 'Jost', sans-serif;
+            font-weight: 800;
+            color: #ffffff;
+            line-height: 1.08;
+            letter-spacing: 0.3px;
+            text-shadow:
+                -2px -2px 0 #000,
+                 2px -2px 0 #000,
+                -2px  2px 0 #000,
+                 2px  2px 0 #000,
+                 4px  4px 0 #000,
+                 6px  6px 10px rgba(0,0,0,0.85);
+            margin-bottom: 0.08em;
+        }
+
+        .kabel-artist { font-size: 2.45em; text-transform: uppercase; color: #ffffff; }
+        .kabel-song   { font-size: 2.05em; color: #fff8d6; }
+        .kabel-album  { font-size: 1.6em; font-weight: 700; color: #e8e8e8; }
+        .kabel-director { font-size: 1.2em; font-weight: 700; color: #cccccc; margin-top: 0.15em; }
+
+        /* 80s original look: Title Case artist, quoted song, italic album */
+        .strap-80s .kabel-artist { text-transform: none; letter-spacing: 0.6px; }
+        .strap-80s .kabel-song { color: #ffffff; }
+        .strap-80s .kabel-album { font-style: italic; font-weight: 800; color: #ffffff; }
+        .strap-80s .kabel-director { font-size: 1.15em; color: #ededed; }
+
+        /* Minimal 2000s look */
+        .strap-minimal .kabel-line {
+            font-weight: 700;
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.9);
+            letter-spacing: 1px;
+        }
+        .strap-minimal .kabel-artist { font-size: 1.7em; color: var(--mtv-yellow); }
+        .strap-minimal .kabel-song { font-size: 1.45em; }
+        .strap-minimal .kabel-album { font-size: 1.05em; }
+        .strap-minimal .kabel-director { font-size: 0.95em; }
+
+        /* ============ LYRICS / SUBTITLES OVERLAY ============ */
+        .lyrics-layer {
+            position: absolute;
+            left: calc(var(--lyr-x) * 1%);
+            bottom: calc(var(--lyr-y) * 1%);
+            transform: translateX(-50%);
+            width: 86%;
+            max-width: 86%;
+            z-index: 30;
+            pointer-events: none;
+            text-align: center;
+            font-size: calc(var(--lyr-scale) * clamp(13px, 1.5vw, 30px));
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25em;
+        }
+
+        .lyr-line {
+            font-family: 'Jost', sans-serif;
+            font-weight: 800;
+            line-height: 1.18;
+            opacity: 0;
+            transition: opacity 0.22s ease, transform 0.22s ease;
+            transform: translateY(6px);
+        }
+
+        .lyr-line.on {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Karaoke MTV: big outlined text, like the old lyric specials */
+        .lyr-karaoke .lyr-now {
+            font-size: 1.55em;
+            color: #ffffff;
+            text-shadow:
+                -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000,
+                4px 4px 0 #000, 0 0 18px rgba(0,0,0,0.9);
+        }
+
+        .lyr-karaoke .lyr-next {
+            font-size: 1.1em;
+            color: rgba(255, 248, 214, 0.72);
+            text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 2px 2px 0 #000;
+        }
+
+        /* Classic subtitle box */
+        .lyr-box .lyr-now, .lyr-box .lyr-next {
+            background: rgba(0, 0, 0, 0.72);
+            padding: 0.12em 0.5em;
+            border-radius: 3px;
+            font-weight: 700;
+        }
+        .lyr-box .lyr-now { font-size: 1.25em; color: #fff; }
+        .lyr-box .lyr-next { font-size: 1.05em; color: #cfcfcf; }
+
+        /* Yellow TV subtitle */
+        .lyr-yellow .lyr-now {
+            font-size: 1.35em;
+            color: var(--mtv-yellow);
+            font-weight: 900;
+            text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, 3px 3px 8px rgba(0,0,0,0.9);
+        }
+        .lyr-yellow .lyr-next {
+            font-size: 1.05em;
+            color: rgba(255, 255, 255, 0.7);
+            text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 2px 2px 0 #000;
+        }
+
+        .lyr-badge {
+            position: absolute;
+            left: calc(var(--lyr-x) * 1%);
+            bottom: calc(var(--lyr-y) * 1% + 3.2em);
+            transform: translateX(-50%);
+            z-index: 31;
+            pointer-events: none;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 1px;
+            color: rgba(255,255,255,0.55);
+            background: rgba(0,0,0,0.5);
+            padding: 2px 7px;
+            border-radius: 3px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .lyr-badge.on { opacity: 1; }
+
+        /* Drag & drop hint over the TV */
+        .drop-hint {
+            position: absolute;
+            inset: 0;
+            z-index: 60;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.78);
+            border: 4px dashed var(--mtv-cyan);
+            color: #fff;
+            font-weight: 800;
+            font-size: 22px;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .drop-hint.on { display: flex; }
+
+        /* Floating HUD inside Fullscreen */
+        .fs-floating-hud {
+            position: absolute;
+            bottom: 22px;
+            right: 28px;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(12, 12, 18, 0.85);
+            backdrop-filter: blur(8px);
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.18);
+            opacity: 0;
+            transform: translateY(8px);
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            pointer-events: none;
+        }
+
+        .tv-screen:not(.hide-cursor):hover .fs-floating-hud,
+        .fs-floating-hud.show-hud {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        /* Toast */
+        .toast-wrap {
+            position: fixed;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 999999;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: center;
+            pointer-events: none;
+        }
+
+        .toast {
+            background: rgba(10, 10, 16, 0.95);
+            border: 1px solid #39394a;
+            border-left: 4px solid var(--mtv-cyan);
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            animation: toastIn 0.2s ease;
+        }
+
+        .toast.err { border-left-color: var(--mtv-pink); }
+        .toast.ok { border-left-color: #35d07f; }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Transport Bar below TV */
+        .transport-bar {
+            width: 100%;
+            max-width: 1600px;
+            margin-top: 12px;
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 8px;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .transport-left, .transport-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .time-display {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 14px;
+            color: var(--mtv-cyan);
+            background: #0a0a0f;
+            padding: 6px 10px;
+            border-radius: 4px;
+            border: 1px solid #252533;
+            min-width: 115px;
+            text-align: center;
+        }
+
+        .now-playing-pill {
+            font-size: 13px;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 340px;
+        }
+
+        .now-playing-pill strong { color: #fff; }
+
+        /* Right Sidebar */
+        .sidebar {
+            width: 420px;
+            background: var(--panel-bg);
+            border-left: 1px solid var(--panel-border);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--panel-border);
+            background: #101015;
+        }
+
+        .tab-btn {
+            flex: 1 1 33%;
+            padding: 10px 4px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-family: 'Jost', sans-serif;
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.15s;
+            white-space: nowrap;
+        }
+
+        .tab-btn.active {
+            color: var(--mtv-yellow);
+            border-bottom-color: var(--mtv-yellow);
+            background: rgba(255, 217, 0, 0.04);
+        }
+
+        .tab-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: none;
+        }
+
+        .tab-content.active { display: block; }
+
+        .form-group { margin-bottom: 14px; }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .form-control {
+            width: 100%;
+            background: #0c0c10;
+            border: 1px solid #2e2e3d;
+            color: #fff;
+            padding: 9px 12px;
+            border-radius: 6px;
+            font-family: 'Jost', sans-serif;
+            font-size: 14px;
+        }
+
+        .form-control:focus { outline: none; border-color: var(--mtv-cyan); }
+
+        textarea.form-control {
+            min-height: 110px;
+            resize: vertical;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 12px;
+            user-select: text;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--mtv-pink);
+            background: transparent;
+            cursor: pointer;
+        }
+
+        .slider-row {
+            display: grid;
+            grid-template-columns: 1fr 56px;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .slider-val {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 12px;
+            color: var(--mtv-cyan);
+            background: #0a0a0f;
+            border: 1px solid #252533;
+            border-radius: 4px;
+            padding: 3px 0;
+            text-align: center;
+        }
+
+        .slider-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+            margin-bottom: 3px;
+        }
+
+        .check-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 9px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .check-row input { accent-color: var(--mtv-pink); width: 16px; height: 16px; cursor: pointer; }
+
+        .playlist-items {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .playlist-item {
+            background: #1b1b24;
+            border: 1px solid #2c2c3a;
+            border-radius: 6px;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .playlist-item:hover { border-color: #4a4a60; background: #22222e; }
+
+        .playlist-item.active {
+            border-color: var(--mtv-pink);
+            background: rgba(255, 0, 85, 0.12);
+        }
+
+        .item-info { overflow: hidden; flex: 1; }
+
+        .item-artist {
+            font-weight: 800;
+            font-size: 14px;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .item-song {
+            font-size: 12px;
+            color: var(--mtv-yellow);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .item-tags {
+            display: flex;
+            gap: 4px;
+            margin-top: 3px;
+        }
+
+        .tag {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 9px;
+            padding: 1px 5px;
+            border-radius: 3px;
+            background: #2a2a38;
+            color: #9c9cb4;
+            letter-spacing: 0.5px;
+        }
+
+        .tag.lyr { background: rgba(53, 208, 127, 0.18); color: #6ee3a8; }
+        .tag.ar { background: rgba(0, 229, 255, 0.15); color: #7fe6ff; }
+
+        .item-del {
+            background: transparent;
+            border: none;
+            color: #777;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .item-del:hover { background: rgba(255,0,0,0.2); color: #ff4d4d; }
+
+        .row-2col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .help-box {
+            background: rgba(0, 229, 255, 0.07);
+            border: 1px solid rgba(0, 229, 255, 0.25);
+            border-radius: 6px;
+            padding: 10px 12px;
+            font-size: 12px;
+            color: #bfefff;
+            line-height: 1.45;
+            margin-bottom: 14px;
+        }
+
+        .help-box.warn {
+            background: rgba(255, 217, 0, 0.07);
+            border-color: rgba(255, 217, 0, 0.3);
+            color: #ffeb99;
+        }
+
+        .section-title {
+            font-size: 11px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: var(--mtv-pink);
+            border-bottom: 1px solid #2a2a35;
+            padding-bottom: 5px;
+            margin: 18px 0 12px;
+        }
+
+        .section-title:first-child { margin-top: 0; }
+
+        .lyr-status {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 11px;
+            padding: 8px 10px;
+            border-radius: 5px;
+            background: #0c0c12;
+            border: 1px solid #252533;
+            color: #9c9cb4;
+            line-height: 1.5;
+            margin-bottom: 12px;
+            user-select: text;
+        }
+
+        .lyr-status b { color: #fff; }
+
+        /* Sync editor */
+        .sync-list {
+            max-height: 290px;
+            overflow-y: auto;
+            border: 1px solid #252533;
+            border-radius: 6px;
+            background: #0c0c12;
+            margin-bottom: 10px;
+        }
+
+        .sync-row {
+            display: grid;
+            grid-template-columns: 62px 1fr;
+            gap: 8px;
+            padding: 5px 8px;
+            font-size: 12px;
+            border-bottom: 1px solid #1a1a22;
+            cursor: pointer;
+            align-items: center;
+        }
+
+        .sync-row:hover { background: #16161f; }
+
+        .sync-row.cursor {
+            background: rgba(255, 0, 85, 0.16);
+            box-shadow: inset 3px 0 0 var(--mtv-pink);
+        }
+
+        .sync-row.done .sync-time { color: #6ee3a8; }
+
+        .sync-time {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 11px;
+            color: #6a6a80;
+        }
+
+        .sync-txt {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: #dcdce6;
+        }
+
+        .kbd {
+            font-family: 'Share Tech Mono', monospace;
+            background: #23232e;
+            border: 1px solid #3c3c4c;
+            border-bottom-width: 2px;
+            border-radius: 4px;
+            padding: 1px 5px;
+            font-size: 11px;
+            color: #fff;
+        }
+
+        .file-pick {
+            border: 2px dashed #33334a;
+            border-radius: 8px;
+            padding: 14px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.15s;
+            margin-bottom: 12px;
+        }
+
+        .file-pick:hover { border-color: var(--mtv-cyan); color: #bfefff; }
+
+        .ol-help { font-size: 12px; line-height: 1.6; color: #c8c8d8; padding-left: 18px; }
+        .ol-help li { margin-bottom: 8px; }
+        .ol-help code {
+            font-family: 'Share Tech Mono', monospace;
+            background: #0c0c12;
+            border: 1px solid #252533;
+            border-radius: 3px;
+            padding: 1px 5px;
+            font-size: 11px;
+            color: var(--mtv-cyan);
+            user-select: text;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand">
+            <span class="brand-badge">MTV 90s</span>
+            <h1>Retro Visualizer • PC + Legendas</h1>
+        </div>
+        <div class="header-actions">
+            <button class="btn" id="btn-aspect" title="Atalho: Tecla A">🖼 Tela: 16:9</button>
+            <button class="btn" id="btn-toggle-lyrics" title="Atalho: Tecla L">🎤 Letra: ON</button>
+            <button class="btn" id="btn-trigger-strap" title="Atalho: Tecla C">✨ Créditos (C)</button>
+            <button class="btn btn-yellow" id="btn-fullscreen" title="Atalho: Tecla F ou F11">📺 TELA CHEIA (F)</button>
+        </div>
+    </header>
+
+    <div class="workspace">
+        <div class="stage-container">
+            <div class="tv-screen" id="tv-screen">
+                <!-- YouTube IFrame API container -->
+                <div id="player-wrapper">
+                    <div id="yt-player"></div>
+                </div>
+
+                <!-- Retro Scanlines & Vignette -->
+                <div class="crt-overlay" id="crt-scanlines"></div>
+                <div class="crt-vignette" id="crt-vignette"></div>
+                <div class="crt-flicker hidden" id="crt-flicker"></div>
+                <div class="static-noise" id="static-noise"></div>
+
+                <!-- Everything below follows the 4:3 / 16:9 safe area -->
+                <div class="safe-area" id="safe-area">
+                    <!-- Classic MTV Left Logo Bug -->
+                    <div class="mtv-logo-bug" id="mtv-logo-bug">
+                        <svg viewBox="0 0 240 175" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                            <!-- 3D Extrusion / Shadow of M -->
+                            <path d="M18 148 L18 28 L58 28 L88 85 L118 28 L158 28 L158 148 L124 148 L124 76 L88 142 L52 76 L52 148 Z"
+                                  fill="#000000" transform="translate(10, 10)" />
+                            <path d="M18 148 L18 28 L58 28 L88 85 L118 28 L158 28 L158 148 L124 148 L124 76 L88 142 L52 76 L52 148 Z"
+                                  fill="#00b8d4" stroke="#000" stroke-width="5" transform="translate(5, 5)" />
+                            <!-- Main M Face -->
+                            <path d="M18 148 L18 28 L58 28 L88 85 L118 28 L158 28 L158 148 L124 148 L124 76 L88 142 L52 76 L52 148 Z"
+                                  fill="#ffd900" stroke="#000000" stroke-width="6" stroke-linejoin="round" />
+                            <!-- Graffiti TV letters -->
+                            <g transform="translate(105, 72) rotate(-8)">
+                                <text x="0" y="55" font-family="'Permanent Marker', cursive, sans-serif" font-weight="900" font-size="68" fill="#ff0055" stroke="#000000" stroke-width="10" paint-order="stroke">TV</text>
+                                <text x="0" y="55" font-family="'Permanent Marker', cursive, sans-serif" font-weight="900" font-size="68" fill="#ff0055">TV</text>
+                            </g>
+                            <!-- MUSIC TELEVISION subtitle -->
+                            <rect x="16" y="154" width="152" height="17" fill="#000000" rx="2"/>
+                            <text x="92" y="166" font-family="'Jost', sans-serif" font-weight="900" font-size="11.5" fill="#ffffff" letter-spacing="2.2" text-anchor="middle">MUSIC TELEVISION</text>
+                        </svg>
+                    </div>
+
+                    <!-- Optional Program Badge -->
+                    <div class="program-badge" id="program-badge">DISK MTV</div>
+
+                    <!-- Classic MTV Lower-Third Credits -->
+                    <div class="mtv-lower-third" id="mtv-lower-third">
+                        <div class="kabel-line kabel-artist" id="credit-artist">ARTISTA</div>
+                        <div class="kabel-line kabel-song" id="credit-song">"Música"</div>
+                        <div class="kabel-line kabel-album" id="credit-album">Álbum</div>
+                        <div class="kabel-line kabel-director" id="credit-extra">Gravadora • Ano</div>
+                    </div>
+
+                    <!-- Lyrics / Subtitles -->
+                    <div class="lyr-badge" id="lyr-badge">LETRA</div>
+                    <div class="lyrics-layer lyr-karaoke" id="lyrics-layer">
+                        <div class="lyr-line lyr-now" id="lyr-now"></div>
+                        <div class="lyr-line lyr-next" id="lyr-next"></div>
+                    </div>
+                </div>
+
+                <!-- Drop target feedback -->
+                <div class="drop-hint" id="drop-hint">
+                    <div>🎤 Solte aqui o arquivo de letra</div>
+                    <div style="font-size:14px; font-weight:600; opacity:0.8">.lrc • .srt • .vtt • .txt</div>
+                </div>
+
+                <!-- Floating Controls inside Fullscreen -->
+                <div class="fs-floating-hud" id="fs-hud">
+                    <button class="btn" id="fs-prev" title="Clipe Anterior">⏮</button>
+                    <button class="btn" id="fs-play" title="Play / Pause">⏯</button>
+                    <button class="btn" id="fs-next" title="Próximo Clipe (N)">⏭</button>
+                    <button class="btn" id="fs-lyr" title="Letra (L)">🎤</button>
+                    <button class="btn" id="fs-strap" title="Mostrar Créditos (C)">✨ Créditos</button>
+                    <button class="btn btn-primary" id="fs-exit" title="Sair da Tela Cheia (ESC)">✕ Sair (ESC)</button>
+                </div>
+            </div>
+
+            <!-- Bottom Transport Bar -->
+            <div class="transport-bar">
+                <div class="transport-left">
+                    <button class="btn" id="btn-prev">⏮ Anterior</button>
+                    <button class="btn btn-primary" id="btn-play">⏯ Play / Pause</button>
+                    <button class="btn" id="btn-next">⏭ Próximo</button>
+                    <div class="time-display" id="time-display">00:00 / 00:00</div>
+                </div>
+                <div class="now-playing-pill" id="now-playing-text">
+                    Tocando: <strong>Carregando...</strong>
+                </div>
+                <div class="transport-right">
+                    <button class="btn" id="btn-toggle-sidebar">⚙️ Ocultar Painel</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Controls -->
+        <aside class="sidebar" id="sidebar">
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="tab-playlist">📋 Playlist</button>
+                <button class="tab-btn" data-tab="tab-add">➕ Links/Mix</button>
+                <button class="tab-btn" data-tab="tab-edit">✏️ Créditos</button>
+                <button class="tab-btn" data-tab="tab-lyrics">🎤 Letras</button>
+                <button class="tab-btn" data-tab="tab-tv">📺 Logo & TV</button>
+                <button class="tab-btn" data-tab="tab-firetv">📱 Fire TV</button>
+            </div>
+
+            <!-- TAB 1: PLAYLIST -->
+            <div class="tab-content active" id="tab-playlist">
+                <div class="help-box">
+                    💡 Os caracteres da MTV entram sozinhos no começo (após <span id="lbl-intro-sec">8</span>s) e faltando <span id="lbl-outro-sec">18</span>s para acabar o clipe.
+                    <br>Atalhos: <span class="kbd">F</span> tela cheia • <span class="kbd">C</span> créditos • <span class="kbd">L</span> letra • <span class="kbd">A</span> 4:3 • <span class="kbd">N</span> próximo
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <span style="font-size:12px; font-weight:700; color:var(--text-muted);">FILA DE CLIPES (<span id="playlist-count">0</span>)</span>
+                    <div style="display:flex; gap:6px;">
+                        <button class="btn btn-sm" id="btn-site-grid" title="Puxar a grade publicada no site">📥</button>
+                        <button class="btn btn-sm" id="btn-export-pl" title="Salvar a fila em arquivo">💾</button>
+                        <button class="btn btn-sm" id="btn-import-pl" title="Abrir uma fila salva">📂</button>
+                        <button class="btn btn-sm" id="btn-clear-playlist">🗑️ Limpar</button>
+                    </div>
+                </div>
+                <div class="playlist-items" id="playlist-container"></div>
+            </div>
+
+            <!-- TAB 2: ADD LINKS / PLAYLIST / MIX -->
+            <div class="tab-content" id="tab-add">
+                <div class="help-box">
+                    Cole <strong>vários links</strong> (um por linha), uma <strong>Playlist</strong> (<code>list=PL...</code>) ou um <strong>Mix / Rádio do YouTube</strong> (<code>list=RD...</code> / <code>start_radio=1</code>) — nesse caso o YouTube vai emendando as músicas sozinho e os caracteres se atualizam a cada faixa.
+                </div>
+                <div class="form-group">
+                    <label>Links de Clipes, Playlist ou Mix</label>
+                    <textarea class="form-control" id="bulk-links-input" placeholder="https://www.youtube.com/watch?v=...&#10;https://youtu.be/...&#10;https://www.youtube.com/playlist?list=PL...&#10;https://www.youtube.com/watch?v=XXXX&list=RDXXXX&start_radio=1"></textarea>
+                </div>
+                <button class="btn btn-primary" id="btn-import-links" style="width:100%; justify-content:center; padding:11px;">
+                    🚀 Adicionar à Programação MTV
+                </button>
+                <div id="mix-status" class="lyr-status hidden" style="margin-top:12px;"></div>
+            </div>
+
+            <!-- TAB 3: EDIT CREDITS -->
+            <div class="tab-content" id="tab-edit">
+                <div class="help-box">
+                    Edite os textos dos caracteres clássicos para o clipe atual. Fica salvo na sua playlist.
+                </div>
+                <div class="form-group">
+                    <label>Artista / Banda</label>
+                    <input type="text" class="form-control" id="input-artist" placeholder="Ex: NIRVANA">
+                </div>
+                <div class="form-group">
+                    <label>Nome da Música</label>
+                    <input type="text" class="form-control" id="input-song" placeholder="Ex: Smells Like Teen Spirit">
+                </div>
+                <div class="form-group">
+                    <label>Álbum</label>
+                    <input type="text" class="form-control" id="input-album" placeholder="Ex: Nevermind">
+                </div>
+                <div class="form-group">
+                    <label>Linha extra (trilha / selo)</label>
+                    <input type="text" class="form-control" id="input-extra2" placeholder="Ex: Original Motion Picture Soundtrack">
+                </div>
+                <div class="form-group">
+                    <label>Gravadora / Diretor / Ano</label>
+                    <input type="text" class="form-control" id="input-extra" placeholder="Ex: DGC Records • 1991">
+                </div>
+                <button class="btn btn-primary" id="btn-save-meta" style="width:100%; justify-content:center;">💾 Salvar e Testar</button>
+            </div>
+
+            <!-- TAB 4: LYRICS -->
+            <div class="tab-content" id="tab-lyrics">
+                <div class="lyr-status" id="lyr-status">Sem clipe carregado.</div>
+
+                <div class="section-title">Buscar letra automática</div>
+                <div class="help-box">
+                    Busca a letra <strong>sincronizada</strong> do clipe atual no banco público <strong>LRCLIB</strong> (letras enviadas pela comunidade, de graça e sem cadastro). Precisa de internet.
+                </div>
+                <div style="display:flex; gap:8px; margin-bottom:10px;">
+                    <button class="btn btn-cyan" id="btn-fetch-lyr" style="flex:1; justify-content:center;">🔎 Buscar letra agora</button>
+                    <button class="btn" id="btn-fetch-lyr-manual" title="Buscar digitando outro nome">✏️</button>
+                </div>
+                <label class="check-row"><input type="checkbox" data-cfg="lyrAuto"> Buscar sozinho ao trocar de clipe</label>
+                <label class="check-row"><input type="checkbox" data-cfg="lyrPlainOk"> Aceitar letra sem tempo (distribui pela música)</label>
+
+                <div class="section-title">Arquivo de letra (.lrc / .srt / .vtt / .txt)</div>
+                <div class="file-pick" id="lyr-file-pick">
+                    📂 <strong>Escolher arquivo</strong><br>
+                    ou arraste e solte em cima da TV
+                </div>
+                <input type="file" id="lyr-file-input" accept=".lrc,.srt,.vtt,.txt" class="hidden">
+
+                <div class="section-title">Digitar / colar e sincronizar</div>
+                <div class="help-box">
+                    Cole a letra (um verso por linha) e clique em <strong>Preparar</strong>. Com o clipe tocando, aperte <span class="kbd">Espaço</span> no comecinho de cada verso para marcar o tempo. <span class="kbd">Backspace</span> desfaz o último.
+                </div>
+                <textarea class="form-control" id="lyr-paste" placeholder="Primeiro verso&#10;Segundo verso&#10;Terceiro verso..."></textarea>
+                <div style="display:flex; gap:8px; margin:10px 0;">
+                    <button class="btn" id="btn-prep-sync" style="flex:1; justify-content:center;">🎯 Preparar p/ sincronizar</button>
+                    <button class="btn" id="btn-spread" title="Distribuir os versos igualmente pela duração">⏱ Distribuir</button>
+                </div>
+
+                <div id="sync-area" class="hidden">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <span class="slider-label" style="margin:0">Marcação (<span id="sync-progress">0/0</span>)</span>
+                        <div style="display:flex; gap:6px;">
+                            <button class="btn btn-sm" id="btn-sync-stamp">⏺ Marcar</button>
+                            <button class="btn btn-sm" id="btn-sync-undo">↩ Desfazer</button>
+                        </div>
+                    </div>
+                    <div class="sync-list" id="sync-list"></div>
+                    <div style="display:flex; gap:8px;">
+                        <button class="btn btn-primary" id="btn-sync-save" style="flex:1; justify-content:center;">💾 Salvar neste clipe</button>
+                        <button class="btn" id="btn-sync-export" title="Baixar arquivo .lrc">⬇ .lrc</button>
+                    </div>
+                </div>
+
+                <div class="section-title">Aparência da legenda</div>
+                <label class="check-row"><input type="checkbox" data-cfg="lyrOn"> Mostrar legenda na tela (tecla L)</label>
+                <label class="check-row"><input type="checkbox" data-cfg="lyrNext"> Mostrar também o próximo verso</label>
+                <label class="check-row"><input type="checkbox" data-cfg="lyrNote"> Mostrar ♪ nos instrumentais</label>
+                <div class="form-group">
+                    <label>Estilo</label>
+                    <select class="form-control" data-cfg="lyrStyle">
+                        <option value="karaoke">Karaokê MTV (grande, contornado)</option>
+                        <option value="yellow">Amarelo TV (estilo legenda antiga)</option>
+                        <option value="box">Legenda clássica (caixa preta)</option>
+                    </select>
+                </div>
+                <div class="slider-label">Tamanho da letra</div>
+                <div class="slider-row">
+                    <input type="range" min="0.5" max="2.6" step="0.05" data-cfg="lyrScale">
+                    <div class="slider-val" data-val="lyrScale"></div>
+                </div>
+                <div class="slider-label">Posição horizontal (X)</div>
+                <div class="slider-row">
+                    <input type="range" min="0" max="100" step="1" data-cfg="lyrX">
+                    <div class="slider-val" data-val="lyrX"></div>
+                </div>
+                <div class="slider-label">Altura (Y)</div>
+                <div class="slider-row">
+                    <input type="range" min="0" max="80" step="1" data-cfg="lyrY">
+                    <div class="slider-val" data-val="lyrY"></div>
+                </div>
+                <div class="slider-label">Atraso / adianto da letra (segundos) — teclas [ e ]</div>
+                <div class="slider-row">
+                    <input type="range" min="-5" max="5" step="0.1" data-cfg="lyrOffset">
+                    <div class="slider-val" data-val="lyrOffset"></div>
+                </div>
+                <div style="display:flex; gap:8px; margin-bottom:14px;">
+                    <button class="btn btn-sm" id="btn-lyr-reset-pos">↺ Resetar posição</button>
+                    <button class="btn btn-sm" id="btn-lyr-del">🗑️ Apagar letra deste clipe</button>
+                </div>
+
+                <div class="section-title">Legenda do próprio YouTube (CC)</div>
+                <div class="help-box">
+                    Liga as legendas oficiais do clipe, quando o vídeo tem. Elas aparecem com a aparência do YouTube — use junto com a legenda da MTV desligada, para não sobrepor.
+                </div>
+                <label class="check-row"><input type="checkbox" data-cfg="ytcc"> Ligar CC do YouTube</label>
+                <div class="row-2col">
+                    <div class="form-group">
+                        <label>Idioma do CC</label>
+                        <input type="text" class="form-control" data-cfg="ytccLang" placeholder="pt, en, es...">
+                    </div>
+                    <div class="form-group">
+                        <label>&nbsp;</label>
+                        <button class="btn" id="btn-cc-list" style="width:100%; justify-content:center;">Ver faixas</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 5: LOGO & TV CONFIG -->
+            <div class="tab-content" id="tab-tv">
+                <div class="section-title">Logo</div>
+                <div class="form-group">
+                    <label>Estilo do Logo</label>
+                    <select class="form-control" data-cfg="logoStyle">
+                        <option value="classic">Clássico Anos 90 (Amarelo & Rosa)</option>
+                        <option value="shadow">Clássico com sombra projetada</option>
+                        <option value="watermark">Marca d'Água Transparente (Anos 2000)</option>
+                        <option value="neon">Neon Cyber MTV</option>
+                        <option value="hidden">Ocultar Logo</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Logo próprio (PNG / WebP / GIF)</label>
+                    <div style="display:flex; gap:8px;">
+                        <button class="btn" id="btn-logo-file" style="flex:1; justify-content:center;">🖼 Escolher imagem...</button>
+                        <button class="btn" id="btn-logo-reset" title="Voltar ao logo da MTV">↺</button>
+                    </div>
+                    <input type="file" id="logo-file-input" accept="image/*" class="hidden">
+                </div>
+                <div class="form-group">
+                    <label>Posição rápida</label>
+                    <select class="form-control" id="select-logo-pos">
+                        <option value="top-left">Canto Superior Esquerdo (Padrão MTV)</option>
+                        <option value="bottom-left">Canto Inferior Esquerdo</option>
+                        <option value="top-right">Canto Superior Direito</option>
+                        <option value="bottom-right">Canto Inferior Direito</option>
+                    </select>
+                </div>
+                <div class="slider-label">Tamanho do logo</div>
+                <div class="slider-row">
+                    <input type="range" min="2" max="35" step="0.5" data-cfg="logoSize">
+                    <div class="slider-val" data-val="logoSize"></div>
+                </div>
+                <div class="slider-label">Posição horizontal (X)</div>
+                <div class="slider-row">
+                    <input type="range" min="0" max="95" step="0.5" data-cfg="logoX">
+                    <div class="slider-val" data-val="logoX"></div>
+                </div>
+                <div class="slider-label">Altura (Y)</div>
+                <div class="slider-row">
+                    <input type="range" min="0" max="92" step="0.5" data-cfg="logoY">
+                    <div class="slider-val" data-val="logoY"></div>
+                </div>
+                <div class="slider-label">Transparência</div>
+                <div class="slider-row">
+                    <input type="range" min="0.1" max="1" step="0.02" data-cfg="logoOpacity">
+                    <div class="slider-val" data-val="logoOpacity"></div>
+                </div>
+
+                <div class="section-title">Caracteres (nome da música)</div>
+                <div class="form-group">
+                    <label>Estilo dos caracteres</label>
+                    <select class="form-control" data-cfg="strapStyle">
+                        <option value="kabel80">Anos 80 Original (artista em caixa alta e baixa, álbum em itálico)</option>
+                        <option value="kabel90">Anos 90 (artista todo em MAIÚSCULAS)</option>
+                        <option value="minimal">Anos 2000 Minimalista</option>
+                    </select>
+                </div>
+                <div class="slider-label">Tamanho dos caracteres</div>
+                <div class="slider-row">
+                    <input type="range" min="0.5" max="2.6" step="0.05" data-cfg="strapScale">
+                    <div class="slider-val" data-val="strapScale"></div>
+                </div>
+                <div class="slider-label">Posição horizontal (X)</div>
+                <div class="slider-row">
+                    <input type="range" min="0" max="85" step="0.5" data-cfg="strapX">
+                    <div class="slider-val" data-val="strapX"></div>
+                </div>
+                <div class="slider-label">Altura (Y)</div>
+                <div class="slider-row">
+                    <input type="range" min="0" max="80" step="0.5" data-cfg="strapY">
+                    <div class="slider-val" data-val="strapY"></div>
+                </div>
+                <div class="row-2col">
+                    <div class="form-group">
+                        <label>Entrada (s)</label>
+                        <input type="number" class="form-control" data-cfg="introSec" min="1" max="120">
+                    </div>
+                    <div class="form-group">
+                        <label>Saída antes do fim (s)</label>
+                        <input type="number" class="form-control" data-cfg="outroSec" min="5" max="120">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Duração na tela (s)</label>
+                    <input type="number" class="form-control" data-cfg="strapDur" min="3" max="30">
+                </div>
+                <div class="form-group">
+                    <label>Selo do Programa (canto direito)</label>
+                    <input type="text" class="form-control" data-cfg="badgeText" placeholder="Deixe vazio para ocultar">
+                </div>
+                <button class="btn btn-sm" id="btn-reset-pos">↺ Resetar logo e caracteres</button>
+
+                <div class="section-title">Imagem & TV</div>
+                <div class="form-group">
+                    <label>Enquadramento do clipe</label>
+                    <select class="form-control" data-cfg="aspect">
+                        <option value="16:9">16:9 — logo e letras na borda da tela</option>
+                        <option value="4:3">4:3 — logo e letras dentro do clipe antigo</option>
+                    </select>
+                </div>
+                <label class="check-row"><input type="checkbox" data-cfg="aspectPerClip"> Lembrar o 4:3 de cada clipe</label>
+                <div class="form-group">
+                    <label>Filtro de imagem</label>
+                    <select class="form-control" data-cfg="filter">
+                        <option value="none">Nenhum (limpo)</option>
+                        <option value="vhs">VHS Saturado</option>
+                        <option value="warm">Tubo Quente (anos 80)</option>
+                        <option value="cold">Tubo Frio</option>
+                        <option value="faded">Fita Gastada</option>
+                        <option value="super8">Super-8 / Sépia</option>
+                        <option value="neon">Neon Anos 90</option>
+                        <option value="bw">Preto e Branco</option>
+                    </select>
+                </div>
+                <label class="check-row"><input type="checkbox" data-cfg="crt"> Scanlines de TV de tubo</label>
+                <label class="check-row"><input type="checkbox" data-cfg="vignette"> Cantos escurecidos (vinheta)</label>
+                <label class="check-row"><input type="checkbox" data-cfg="flicker"> Tremidinha de tubo (flicker)</label>
+                <label class="check-row"><input type="checkbox" data-cfg="staticFx"> Chiado visual ao trocar de clipe</label>
+                <label class="check-row"><input type="checkbox" data-cfg="staticSound"> Som de chiado ao trocar de clipe</label>
+            </div>
+
+            <!-- TAB 6: FIRE TV -->
+            <div class="tab-content" id="tab-firetv">
+                <div class="help-box">
+                    O controle do Fire TV já funciona aqui: <strong>Cima</strong> = créditos, <strong>Baixo</strong> = 4:3/16:9, <strong>Direita/Esquerda</strong> = troca de clipe, <strong>Play/Pause</strong> ou <strong>OK</strong> = pausa, <strong>Menu</strong> = liga/desliga a letra.
+                </div>
+                <div class="section-title">Opção 1 — servir do seu PC (mais fácil)</div>
+                <ol class="ol-help">
+                    <li>No PC, dentro da pasta do MTV, rode:<br><code>python -m http.server 8090 --bind 0.0.0.0</code></li>
+                    <li>Descubra o IP do PC com <code>ipconfig</code> (algo como <code>192.168.0.15</code>).</li>
+                    <li>No Fire TV, instale o navegador <strong>Amazon Silk</strong> (grátis na loja) e abra:<br><code>http://192.168.0.15:8090/mtv_visualizer.html</code></li>
+                    <li>No Silk, aperte o botão de <strong>tela cheia</strong> (ou a tecla F) e pronto.</li>
+                </ol>
+                <div class="help-box warn" style="margin-top:12px;">
+                    Nessa opção o PC precisa ficar ligado, e o Windows Firewall vai pedir para liberar a porta 8090 na primeira vez — autorize em <strong>Redes privadas</strong>.
+                </div>
+                <div class="section-title">Opção 2 — link na internet (PC desligado)</div>
+                <ol class="ol-help">
+                    <li>Renomeie o arquivo para <code>index.html</code>.</li>
+                    <li>Abra <code>app.netlify.com/drop</code> e arraste a pasta para lá.</li>
+                    <li>Ele devolve um link fixo; abra esse link no Silk do Fire TV.</li>
+                </ol>
+                <div class="help-box warn" style="margin-top:12px;">
+                    Lembre que as playlists e letras ficam salvas <strong>no navegador de cada aparelho</strong>. Para levar a sua fila do PC para a TV, use o botão 💾 na aba Playlist e o 📂 na TV.
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="toast-wrap" id="toast-wrap"></div>
+
+    <!-- Load YouTube IFrame API -->
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script>
+    "use strict";
+
+    /* =========================================================
+       1. STORAGE & DEFAULTS
+       ========================================================= */
+
+    const PL_KEY  = 'mtv_retro_playlist_v3';
+    const PL_KEY_OLD = 'mtv_retro_playlist_v2';
+    const CFG_KEY = 'mtv_retro_cfg_v3';
+    const LYR_KEY = 'mtv_retro_lyrics_v1';
+    const LOGO_KEY = 'mtv_retro_logo_v1';
+
+    const DEFAULT_PLAYLIST = [
+        { videoId: 'I6kfin-UeAQ', artist: 'BLINK-182', song: 'Josie', album: 'Dude Ranch', extra: 'Cargo / MCA Records • 1997' },
+        { videoId: 'vabnZ9-ex7o', artist: 'NIRVANA', song: 'Come As You Are', album: 'Nevermind', extra: 'DGC Records • Dir. Kevin Kerslake • 1992' },
+        { videoId: '6fVE8kSM43I', artist: 'SLIPKNOT', song: 'Duality', album: 'Vol. 3: (The Subliminal Verses)', extra: 'Roadrunner Records • 2004' },
+        { videoId: 'eBG7P-K-r1Y', artist: 'FOO FIGHTERS', song: 'Everlong', album: 'The Colour and the Shape', extra: 'Roswell / Capitol • Dir. Michel Gondry • 1997' }
+    ];
+
+    const DEFAULTS = {
+        // logo
+        logoStyle: 'classic', logoX: 4.5, logoY: 5, logoSize: 9, logoOpacity: 0.88,
+        // lower third
+        strapStyle: 'kabel80', strapX: 5, strapY: 9, strapScale: 1,
+        introSec: 8, outroSec: 18, strapDur: 8, badgeText: 'DISK MTV',
+        // picture
+        aspect: '16:9', aspectPerClip: true, filter: 'none',
+        crt: true, vignette: true, flicker: false, staticFx: true, staticSound: false,
+        // lyrics
+        lyrOn: true, lyrStyle: 'karaoke', lyrX: 50, lyrY: 16, lyrScale: 1, lyrOffset: 0,
+        lyrNext: true, lyrNote: true, lyrAuto: true, lyrPlainOk: true, lyrMaxHold: 7,
+        ytcc: false, ytccLang: 'pt'
+    };
+
+    const POS_PRESETS = {
+        'top-left':     { logoX: 4.5, logoY: 5 },
+        'bottom-left':  { logoX: 4.5, logoY: 76 },
+        'top-right':    { logoX: 84,  logoY: 5 },
+        'bottom-right': { logoX: 84,  logoY: 76 }
+    };
+
+    function readJSON(key, fallback) {
+        try {
+            const raw = localStorage.getItem(key);
+            return raw ? JSON.parse(raw) : fallback;
+        } catch (err) {
+            console.warn('Storage inválido em', key, err);
+            return fallback;
+        }
+    }
+
+    const savedPlaylist = readJSON(PL_KEY, null) || readJSON(PL_KEY_OLD, null);
+    let playlist = savedPlaylist || DEFAULT_PLAYLIST.slice();
+    const cfg = Object.assign({}, DEFAULTS, readJSON(CFG_KEY, {}));
+    let lyrStore = readJSON(LYR_KEY, {});      // { videoId: { lines:[[t,txt]], src, offset, title } }
+    let customLogo = localStorage.getItem(LOGO_KEY) || null;
+
+    function savePlaylist() { localStorage.setItem(PL_KEY, JSON.stringify(playlist)); }
+    function saveCfg() { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); }
+    function saveLyrStore() {
+        try {
+            localStorage.setItem(LYR_KEY, JSON.stringify(lyrStore));
+        } catch (err) {
+            toast('Memória do navegador cheia — apague letras antigas.', 'err');
+        }
+    }
+
+    /* =========================================================
+       2. PLAYER STATE
+       ========================================================= */
+
+    let currentIndex = 0;
+    let ytPlayer = null;
+    let isPlayerReady = false;
+    let activePlaylistId = null;   // YouTube playlist/mix being played natively
+    let currentVideoId = null;
+    let lastSeenVideoId = null;
+
+    let introShown = false;
+    let outroShown = false;
+    let pendingGridLoad = false;
+    let strapTimeout = null;
+    let cursorTimeout = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    /* =========================================================
+       3. TOASTS
+       ========================================================= */
+
+    function toast(msg, kind, ms) {
+        const el = document.createElement('div');
+        el.className = 'toast' + (kind ? ' ' + kind : '');
+        el.textContent = msg;
+        $('toast-wrap').appendChild(el);
+        setTimeout(() => el.remove(), ms || 3200);
+    }
+
+    /* =========================================================
+       4. CONFIG BINDING (sliders, selects, checkboxes)
+       ========================================================= */
+
+    function applyCfg() {
+        const root = document.documentElement.style;
+
+        root.setProperty('--logo-x', cfg.logoX);
+        root.setProperty('--logo-y', cfg.logoY);
+        root.setProperty('--logo-size', cfg.logoSize);
+        root.setProperty('--logo-opacity', cfg.logoOpacity);
+        root.setProperty('--strap-x', cfg.strapX);
+        root.setProperty('--strap-y', cfg.strapY);
+        root.setProperty('--strap-scale', cfg.strapScale);
+        root.setProperty('--lyr-x', cfg.lyrX);
+        root.setProperty('--lyr-y', cfg.lyrY);
+        root.setProperty('--lyr-scale', cfg.lyrScale);
+        root.setProperty('--inset', cfg.aspect === '4:3' ? '12.5%' : '0%');
+
+        // Logo style
+        const bug = $('mtv-logo-bug');
+        bug.classList.remove('style-watermark', 'style-neon', 'style-shadow', 'hidden');
+        if (cfg.logoStyle === 'watermark') bug.classList.add('style-watermark');
+        if (cfg.logoStyle === 'neon') bug.classList.add('style-neon');
+        if (cfg.logoStyle === 'shadow') bug.classList.add('style-shadow');
+        if (cfg.logoStyle === 'hidden') bug.classList.add('hidden');
+
+        // Lower third style
+        const strap = $('mtv-lower-third');
+        strap.classList.remove('strap-80s', 'strap-minimal');
+        if (cfg.strapStyle === 'kabel80') strap.classList.add('strap-80s');
+        if (cfg.strapStyle === 'minimal') strap.classList.add('strap-minimal');
+
+        // Lyrics style
+        const lyr = $('lyrics-layer');
+        lyr.classList.remove('lyr-karaoke', 'lyr-box', 'lyr-yellow');
+        lyr.classList.add('lyr-' + cfg.lyrStyle);
+
+        // Picture filter
+        const wrap = $('player-wrapper');
+        wrap.className = '';
+        if (cfg.filter !== 'none') wrap.classList.add('flt-' + cfg.filter);
+
+        $('crt-scanlines').classList.toggle('hidden', !cfg.crt);
+        $('crt-vignette').classList.toggle('hidden', !cfg.vignette);
+        $('crt-flicker').classList.toggle('hidden', !cfg.flicker);
+
+        // Program badge
+        const badge = $('program-badge');
+        if (cfg.badgeText && cfg.badgeText.trim()) {
+            badge.textContent = cfg.badgeText;
+            badge.classList.remove('hidden');
+        } else {
+            badge.classList.add('hidden');
+        }
+
+        // Header buttons
+        $('btn-aspect').textContent = '🖼 Tela: ' + cfg.aspect;
+        $('btn-toggle-lyrics').textContent = '🎤 Letra: ' + (cfg.lyrOn ? 'ON' : 'OFF');
+
+        $('lbl-intro-sec').textContent = cfg.introSec;
+        $('lbl-outro-sec').textContent = cfg.outroSec;
+
+        if (!cfg.lyrOn) clearLyricsDisplay();
+        updateSliderLabels();
+    }
+
+    function updateSliderLabels() {
+        document.querySelectorAll('[data-val]').forEach(el => {
+            const v = cfg[el.dataset.val];
+            el.textContent = (typeof v === 'number' && !Number.isInteger(v)) ? v.toFixed(2).replace(/0$/, '') : v;
+        });
+    }
+
+    function pushCfgToInputs() {
+        document.querySelectorAll('[data-cfg]').forEach(el => {
+            const key = el.dataset.cfg;
+            if (el.type === 'checkbox') el.checked = !!cfg[key];
+            else el.value = cfg[key];
+        });
+    }
+
+    document.querySelectorAll('[data-cfg]').forEach(el => {
+        const key = el.dataset.cfg;
+        const evt = (el.tagName === 'SELECT' || el.type === 'checkbox') ? 'change' : 'input';
+        el.addEventListener(evt, () => {
+            if (el.type === 'checkbox') cfg[key] = el.checked;
+            else if (el.type === 'range' || el.type === 'number') cfg[key] = parseFloat(el.value);
+            else cfg[key] = el.value;
+
+            if (key === 'aspect' && cfg.aspectPerClip) rememberAspectForClip();
+            if (key === 'ytcc' || key === 'ytccLang') applyYouTubeCC();
+            saveCfg();
+            applyCfg();
+        });
+    });
+
+    /* =========================================================
+       5. LOWER THIRD (MTV CREDITS)
+       ========================================================= */
+
+    function titleCase(str) {
+        return String(str || '').toLowerCase().replace(/(^|[\s(&/-])([a-zà-ú])/g, (m, p, c) => p + c.toUpperCase());
+    }
+
+    function showMtvStrap(customDurationSec) {
+        const el = $('mtv-lower-third');
+        const dur = (customDurationSec || cfg.strapDur) * 1000;
+        el.classList.add('visible');
+        if (strapTimeout) clearTimeout(strapTimeout);
+        strapTimeout = setTimeout(() => el.classList.remove('visible'), dur);
+    }
+
+    function setLine(id, text) {
+        const el = $(id);
+        if (text && String(text).trim()) {
+            el.textContent = text;
+            el.style.display = 'block';
+        } else {
+            el.style.display = 'none';
+        }
+    }
+
+    function updateStrapText(item) {
+        if (!item) return;
+        const artist = cfg.strapStyle === 'kabel90'
+            ? String(item.artist || 'ARTISTA').toUpperCase()
+            : titleCase(item.artist || 'Artista');
+
+        setLine('credit-artist', artist);
+        setLine('credit-song', item.song ? '"' + item.song + '"' : '"Música"');
+        setLine('credit-album', item.album);
+        setLine('credit-extra', [item.extra2, item.extra].filter(Boolean).join('\n'));
+
+        // extra2 + extra share one block; render them as two lines when both exist
+        const extraEl = $('credit-extra');
+        if (item.extra2 && item.extra) {
+            extraEl.innerHTML = '';
+            [item.extra2, item.extra].forEach(t => {
+                const d = document.createElement('div');
+                d.textContent = t;
+                extraEl.appendChild(d);
+            });
+            extraEl.style.display = 'block';
+        }
+
+        $('input-artist').value = item.artist || '';
+        $('input-song').value = item.song || '';
+        $('input-album').value = item.album || '';
+        $('input-extra2').value = item.extra2 || '';
+        $('input-extra').value = item.extra || '';
+
+        $('now-playing-text').innerHTML = 'Tocando: <strong>' +
+            escapeHtml(item.artist || '?') + ' — ' + escapeHtml(item.song || '?') + '</strong>';
+    }
+
+    function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    /* =========================================================
+       6. TITLE PARSING
+       ========================================================= */
+
+    function parseYouTubeTitle(rawTitle) {
+        if (!rawTitle) return { artist: 'MTV ARTIST', song: 'Music Video' };
+        let clean = rawTitle
+            .replace(/\((?:official\s*)?(?:music\s*)?(?:video|audio|lyric\s*video|visualizer)\)/gi, '')
+            .replace(/\[(?:official\s*)?(?:music\s*)?(?:video|audio|lyric\s*video|visualizer)\]/gi, '')
+            .replace(/\(official\s*hd\s*video\)/gi, '')
+            .replace(/\(clipe\s*oficial\)/gi, '')
+            .replace(/\(v[íi]deo\s*oficial\)/gi, '')
+            .replace(/\[?\b(hd|hq|4k|8k|1080p|720p)\b\]?/gi, '')
+            .replace(/\((?:hd|hq|4k|remaster(?:ed)?[^)]*|lyrics?|letra|legendado)\)/gi, '')
+            .replace(/\s{2,}/g, ' ')
+            .trim();
+
+        const separators = [' - ', ' – ', ' — ', ' | ', ': '];
+        for (const sep of separators) {
+            if (clean.includes(sep)) {
+                const parts = clean.split(sep);
+                return {
+                    artist: parts[0].trim().toUpperCase(),
+                    song: parts.slice(1).join(sep).replace(/^["']|["']$/g, '').trim()
+                };
+            }
+        }
+        return { artist: 'MTV CLASSIC', song: clean };
+    }
+
+    async function enrichVideoMetadata(videoId, indexInPlaylist) {
+        try {
+            const res = await fetch('https://noembed.com/embed?url=https://www.youtube.com/watch?v=' + videoId);
+            if (!res.ok) return;
+            const data = await res.json();
+            if (!data || !data.title) return;
+            const parsed = parseYouTubeTitle(data.title);
+            const item = playlist[indexInPlaylist];
+            if (!item || item.videoId !== videoId) return;
+            item.artist = parsed.artist;
+            item.song = parsed.song;
+            item.extra = data.author_name ? 'Canal: ' + data.author_name.replace(' - Topic', '') : 'MTV Music Television';
+            savePlaylist();
+            renderPlaylist();
+            if (indexInPlaylist === currentIndex) updateStrapText(item);
+        } catch (err) {
+            console.warn('Metadata fetch falhou:', err);
+        }
+    }
+
+    /* =========================================================
+       7. PLAYLIST UI
+       ========================================================= */
+
+    function renderPlaylist() {
+        const container = $('playlist-container');
+        $('playlist-count').textContent = playlist.length;
+        container.innerHTML = '';
+
+        playlist.forEach((item, idx) => {
+            const div = document.createElement('div');
+            div.className = 'playlist-item' + (idx === currentIndex && !activePlaylistId ? ' active' : '');
+
+            const tags = [];
+            if (lyrStore[item.videoId]) tags.push('<span class="tag lyr">LETRA</span>');
+            if (item.aspect === '4:3') tags.push('<span class="tag ar">4:3</span>');
+
+            div.innerHTML =
+                '<div class="item-info">' +
+                    '<div class="item-artist">' + (idx + 1) + '. ' + escapeHtml(item.artist) + '</div>' +
+                    '<div class="item-song">"' + escapeHtml(item.song) + '"</div>' +
+                    (tags.length ? '<div class="item-tags">' + tags.join('') + '</div>' : '') +
+                '</div>' +
+                '<button class="item-del" title="Remover clipe">✕</button>';
+
+            div.addEventListener('click', (e) => {
+                if (e.target.classList.contains('item-del')) {
+                    playlist.splice(idx, 1);
+                    if (currentIndex >= playlist.length) currentIndex = 0;
+                    savePlaylist();
+                    renderPlaylist();
+                    return;
+                }
+                activePlaylistId = null;
+                loadTrack(idx);
+            });
+            container.appendChild(div);
+        });
+    }
+
+    function loadTrack(index) {
+        if (!playlist.length) return;
+        currentIndex = (index + playlist.length) % playlist.length;
+        const item = playlist[currentIndex];
+        introShown = false;
+        outroShown = false;
+
+        updateStrapText(item);
+        renderPlaylist();
+        staticBurst();
+
+        if (cfg.aspectPerClip && item.aspect && item.aspect !== cfg.aspect) {
+            cfg.aspect = item.aspect;
+            saveCfg();
+        }
+        applyCfg();
+        pushCfgToInputs();
+
+        if (isPlayerReady && ytPlayer && item.videoId) {
+            ytPlayer.loadVideoById(item.videoId);
+        }
+    }
+
+    // playlist.json sits next to index.html on the server, so every device
+    // (phone, Fire TV, another PC) opens with the same programming.
+    async function loadSiteGrid(force) {
+        try {
+            const res = await fetch('playlist.json?v=' + Date.now(), { cache: 'no-store' });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const data = await res.json();
+            const list = Array.isArray(data) ? data : data.playlist;
+            if (!Array.isArray(list) || !list.length) throw new Error('vazio');
+
+            playlist = list;
+            currentIndex = 0;
+            savePlaylist();
+
+            if (data.lyrics && typeof data.lyrics === 'object') {
+                // Whatever this device already has wins over the published copy.
+                lyrStore = Object.assign({}, data.lyrics, lyrStore);
+                saveLyrStore();
+            }
+
+            renderPlaylist();
+            if (isPlayerReady) {
+                loadTrack(0);
+            } else if (ytPlayer) {
+                pendingGridLoad = true;
+            } else if (playlist[0]) {
+                currentVideoId = playlist[0].videoId;
+                updateStrapText(playlist[0]);
+                activateLyrics(currentVideoId);
+            }
+            if (force) toast('Grade do site carregada (' + list.length + ' clipes).', 'ok');
+            return true;
+        } catch (err) {
+            if (force) toast('Não achei o playlist.json do site.', 'err');
+            return false;
+        }
+    }
+
+    function rememberAspectForClip() {
+        const item = playlist[currentIndex];
+        if (!activePlaylistId && item) {
+            item.aspect = cfg.aspect;
+            savePlaylist();
+            renderPlaylist();
+        }
+    }
+
+    /* =========================================================
+       8. STATIC / CHANNEL-CHANGE EFFECT
+       ========================================================= */
+
+    let audioCtx = null;
+
+    function staticBurst() {
+        if (cfg.staticFx) {
+            const n = $('static-noise');
+            n.classList.add('on');
+            setTimeout(() => n.classList.remove('on'), 520);
+        }
+        if (cfg.staticSound) playStaticSound(420);
+    }
+
+    function playStaticSound(ms) {
+        try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const len = Math.floor(audioCtx.sampleRate * ms / 1000);
+            const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * 0.6;
+            const src = audioCtx.createBufferSource();
+            src.buffer = buf;
+            const gain = audioCtx.createGain();
+            gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + ms / 1000);
+            src.connect(gain).connect(audioCtx.destination);
+            src.start();
+        } catch (err) {
+            console.warn('Chiado indisponível:', err);
+        }
+    }
+
+    /* =========================================================
+       9. LYRICS ENGINE
+       ========================================================= */
+
+    let activeLyr = null;     // { lines: [[t, txt]], src, offset }
+    let lyrPtr = -1;
+
+    function clearLyricsDisplay() {
+        $('lyr-now').classList.remove('on');
+        $('lyr-next').classList.remove('on');
+        $('lyr-badge').classList.remove('on');
+        lyrPtr = -1;
+    }
+
+    function lyrSourceLabel(src) {
+        return ({
+            lrclib: 'LRCLIB (busca automática)',
+            file: 'arquivo seu',
+            manual: 'sincronizada por você',
+            spread: 'sem tempo (distribuída)'
+        })[src] || src || '—';
+    }
+
+    function updateLyrStatus() {
+        const el = $('lyr-status');
+        const item = currentItem();
+        if (!item) { el.textContent = 'Sem clipe carregado.'; return; }
+        const stored = lyrStore[currentVideoId];
+        el.innerHTML =
+            'Clipe: <b>' + escapeHtml(item.artist || '?') + ' — ' + escapeHtml(item.song || '?') + '</b><br>' +
+            'ID: ' + escapeHtml(currentVideoId || '?') + '<br>' +
+            (stored
+                ? 'Letra: <b>' + stored.lines.length + ' versos</b> • fonte: ' + lyrSourceLabel(stored.src)
+                : 'Letra: <b>nenhuma</b> para este clipe ainda');
+    }
+
+    // The video's own YouTube title is the most reliable key for a lyrics search,
+    // since the user may have rewritten the credits for looks.
+    function searchTermsForCurrent() {
+        const item = currentItem() || {};
+        let artist = item.artist || '';
+        let song = item.song || '';
+        try {
+            const d = ytPlayer && ytPlayer.getVideoData ? ytPlayer.getVideoData() : null;
+            if (d && d.title) {
+                const p = parseYouTubeTitle(d.title);
+                if (p.song && p.artist && p.artist !== 'MTV CLASSIC') { artist = p.artist; song = p.song; }
+                else if (p.song && !song) { song = p.song; }
+            }
+        } catch (err) { /* keep the credits */ }
+        return { artist: artist, song: song };
+    }
+
+    function currentItem() {
+        if (activePlaylistId) {
+            const d = (ytPlayer && ytPlayer.getVideoData) ? ytPlayer.getVideoData() : null;
+            if (d && d.title) {
+                const p = parseYouTubeTitle(d.title);
+                return { artist: p.artist, song: p.song, album: '', extra: d.author || '' };
+            }
+            return null;
+        }
+        return playlist[currentIndex] || null;
+    }
+
+    /* ---- Parsers ---- */
+
+    function parseTimeTag(min, sec, frac) {
+        return parseInt(min, 10) * 60 + parseInt(sec, 10) + (frac ? parseFloat('0.' + frac) : 0);
+    }
+
+    function parseLRC(text) {
+        const out = [];
+        text.split(/\r?\n/).forEach(line => {
+            const tags = [...line.matchAll(/\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]/g)];
+            if (!tags.length) return;
+            const txt = line.replace(/\[[^\]]*\]/g, '').trim();
+            tags.forEach(t => out.push([parseTimeTag(t[1], t[2], t[3]), txt]));
+        });
+        return out.sort((a, b) => a[0] - b[0]);
+    }
+
+    function parseSRT(text) {
+        const out = [];
+        // Works for .srt (00:00:12,500) and .vtt (00:00:12.500)
+        const re = /(\d{1,2}):(\d{2}):(\d{2})[.,](\d{1,3})\s*-->\s*[\d:.,]+\s*\n([\s\S]*?)(?=\n\s*\n|\n*$)/g;
+        let m;
+        while ((m = re.exec(text)) !== null) {
+            const t = parseInt(m[1], 10) * 3600 + parseInt(m[2], 10) * 60 + parseInt(m[3], 10) + parseFloat('0.' + m[4]);
+            const txt = m[5].replace(/<[^>]*>/g, '').replace(/\s*\n\s*/g, ' ').trim();
+            out.push([t, txt]);
+        }
+        return out.sort((a, b) => a[0] - b[0]);
+    }
+
+    function splitPlainLines(text) {
+        return text.split(/\r?\n/).map(l => l.trim()).filter((l, i, arr) => !(l === '' && arr[i - 1] === ''));
+    }
+
+    function spreadPlainLines(lines, duration) {
+        // Rough fallback: lay the verses out across the song, leaving a short intro/outro.
+        const useful = lines.filter(l => l !== '');
+        if (!useful.length || !duration) return [];
+        const start = Math.min(12, duration * 0.08);
+        const end = duration - Math.min(10, duration * 0.06);
+        const step = (end - start) / useful.length;
+        return useful.map((txt, i) => [+(start + i * step).toFixed(2), txt]);
+    }
+
+    function detectAndParse(text, duration) {
+        if (/\[\d{1,3}:\d{2}/.test(text)) return { lines: parseLRC(text), src: 'file' };
+        if (/-->/.test(text)) return { lines: parseSRT(text), src: 'file' };
+        if (cfg.lyrPlainOk) {
+            return { lines: spreadPlainLines(splitPlainLines(text), duration || 210), src: 'spread' };
+        }
+        return { lines: [], src: 'none' };
+    }
+
+    /* ---- Store ---- */
+
+    function setLyricsFor(videoId, lines, src, title) {
+        if (!videoId || !lines || !lines.length) return false;
+        lyrStore[videoId] = { lines: lines, src: src, offset: 0, title: title || '' };
+        saveLyrStore();
+        if (videoId === currentVideoId) activateLyrics(videoId);
+        renderPlaylist();
+        updateLyrStatus();
+        return true;
+    }
+
+    function activateLyrics(videoId) {
+        const stored = lyrStore[videoId];
+        activeLyr = stored ? { lines: stored.lines, src: stored.src, offset: stored.offset || 0 } : null;
+        lyrPtr = -1;
+        clearLyricsDisplay();
+        updateLyrStatus();
+    }
+
+    /* ---- LRCLIB fetch ---- */
+
+    function cleanForSearch(s) {
+        return String(s || '')
+            .replace(/\([^)]*\)/g, ' ')
+            .replace(/\[[^\]]*\]/g, ' ')
+            .replace(/\b(official|video|audio|hd|remaster(ed)?|live|clipe|oficial)\b/gi, ' ')
+            .replace(/\s{2,}/g, ' ')
+            .trim();
+    }
+
+    async function fetchLyricsFromLrclib(artistRaw, songRaw, duration, silent) {
+        const artist = cleanForSearch(artistRaw);
+        const song = cleanForSearch(songRaw);
+        if (!artist && !song) {
+            if (!silent) toast('Preencha o artista e a música na aba Créditos primeiro.', 'err');
+            return false;
+        }
+
+        const btn = $('btn-fetch-lyr');
+        btn.disabled = true;
+        btn.textContent = '⏳ Buscando...';
+
+        try {
+            // 1) exact get (best match when artist/song/duration are right)
+            let best = null;
+            if (artist && song) {
+                const q1 = new URLSearchParams({ artist_name: artist, track_name: song });
+                if (duration) q1.set('duration', Math.round(duration));
+                const r1 = await fetch('https://lrclib.net/api/get?' + q1.toString());
+                if (r1.ok) best = await r1.json();
+            }
+
+            // 2) fallback to search
+            if (!best || (!best.syncedLyrics && !best.plainLyrics)) {
+                const q2 = new URLSearchParams();
+                if (song) q2.set('track_name', song);
+                if (artist) q2.set('artist_name', artist);
+                const r2 = await fetch('https://lrclib.net/api/search?' + q2.toString());
+                if (r2.ok) {
+                    const arr = await r2.json();
+                    if (Array.isArray(arr) && arr.length) {
+                        const synced = arr.filter(x => x.syncedLyrics);
+                        const pool = synced.length ? synced : arr;
+                        // prefer the closest duration when we know it
+                        if (duration) {
+                            pool.sort((a, b) => Math.abs((a.duration || 0) - duration) - Math.abs((b.duration || 0) - duration));
+                        }
+                        best = pool[0];
+                    }
+                }
+            }
+
+            if (!best) {
+                if (!silent) toast('Nenhuma letra encontrada para "' + song + '".', 'err');
+                return false;
+            }
+
+            if (best.syncedLyrics) {
+                const lines = parseLRC(best.syncedLyrics);
+                if (lines.length) {
+                    setLyricsFor(currentVideoId, lines, 'lrclib', best.trackName || song);
+                    toast('Letra sincronizada encontrada (' + lines.length + ' versos)!', 'ok');
+                    return true;
+                }
+            }
+
+            if (best.plainLyrics && cfg.lyrPlainOk) {
+                const dur = duration || best.duration || 210;
+                const lines = spreadPlainLines(splitPlainLines(best.plainLyrics), dur);
+                if (lines.length) {
+                    setLyricsFor(currentVideoId, lines, 'spread', best.trackName || song);
+                    toast('Só havia letra sem tempo — distribuí pela música. Ajuste com [ e ].', 'ok', 5000);
+                    return true;
+                }
+            }
+
+            if (!silent) toast('Encontrei a música, mas sem letra utilizável.', 'err');
+            return false;
+
+        } catch (err) {
+            console.warn('LRCLIB falhou:', err);
+            if (!silent) toast('Não consegui falar com o servidor de letras (sem internet?).', 'err');
+            return false;
+        } finally {
+            btn.disabled = false;
+            btn.textContent = '🔎 Buscar letra agora';
+        }
+    }
+
+    /* ---- Render loop ---- */
+
+    function findLineIndex(t) {
+        const lines = activeLyr.lines;
+        // Fast path: still on the same line, or moved to the next one
+        if (lyrPtr >= 0 && lines[lyrPtr] && lines[lyrPtr][0] <= t &&
+            (lyrPtr + 1 >= lines.length || lines[lyrPtr + 1][0] > t)) return lyrPtr;
+        if (lyrPtr + 1 < lines.length && lines[lyrPtr + 1][0] <= t &&
+            (lyrPtr + 2 >= lines.length || lines[lyrPtr + 2][0] > t)) return lyrPtr + 1;
+
+        // Binary search after a seek
+        let lo = 0, hi = lines.length - 1, res = -1;
+        while (lo <= hi) {
+            const mid = (lo + hi) >> 1;
+            if (lines[mid][0] <= t) { res = mid; lo = mid + 1; }
+            else hi = mid - 1;
+        }
+        return res;
+    }
+
+    function lyricsFrame() {
+        requestAnimationFrame(lyricsFrame);
+
+        if (!cfg.lyrOn || !activeLyr || !activeLyr.lines.length || !isPlayerReady ||
+            !ytPlayer || typeof ytPlayer.getCurrentTime !== 'function' || syncMode) {
+            return;
+        }
+
+        let state;
+        try { state = ytPlayer.getPlayerState(); } catch (err) { return; }
+        if (state !== YT.PlayerState.PLAYING && state !== YT.PlayerState.PAUSED) {
+            clearLyricsDisplay();
+            return;
+        }
+
+        const t = ytPlayer.getCurrentTime() - cfg.lyrOffset - (activeLyr.offset || 0);
+        const idx = findLineIndex(t);
+        const lines = activeLyr.lines;
+
+        const nowEl = $('lyr-now');
+        const nextEl = $('lyr-next');
+        const badgeEl = $('lyr-badge');
+
+        if (idx < 0) {
+            nowEl.classList.remove('on');
+            nextEl.classList.remove('on');
+            badgeEl.classList.remove('on');
+            lyrPtr = -1;
+            return;
+        }
+
+        // Hide the line if the following verse is far away (instrumental break)
+        const nextT = (idx + 1 < lines.length) ? lines[idx + 1][0] : Infinity;
+        const held = t - lines[idx][0];
+        const gapTooLong = (nextT - lines[idx][0]) > cfg.lyrMaxHold && held > cfg.lyrMaxHold;
+
+        const txt = lines[idx][1];
+        const showNote = cfg.lyrNote && (!txt || gapTooLong);
+        const nowText = (!txt || gapTooLong) ? (showNote ? '♪ ♪ ♪' : '') : txt;
+
+        if (idx !== lyrPtr) lyrPtr = idx;
+
+        if (nowText) {
+            if (nowEl.textContent !== nowText) nowEl.textContent = nowText;
+            nowEl.classList.add('on');
+        } else {
+            nowEl.classList.remove('on');
+        }
+
+        if (cfg.lyrNext && !gapTooLong) {
+            let nxt = '';
+            for (let i = idx + 1; i < lines.length; i++) {
+                if (lines[i][1]) { nxt = lines[i][1]; break; }
+            }
+            if (nxt && nowText) {
+                if (nextEl.textContent !== nxt) nextEl.textContent = nxt;
+                nextEl.classList.add('on');
+            } else {
+                nextEl.classList.remove('on');
+            }
+        } else {
+            nextEl.classList.remove('on');
+        }
+
+        badgeEl.classList.toggle('on', activeLyr.src === 'spread' && !!nowText);
+        if (activeLyr.src === 'spread') badgeEl.textContent = 'LETRA APROXIMADA — AJUSTE COM [ E ]';
+    }
+
+    requestAnimationFrame(lyricsFrame);
+
+    /* =========================================================
+       10. SYNC EDITOR
+       ========================================================= */
+
+    let syncMode = false;
+    let syncLines = [];   // [{ t: number|null, txt: string }]
+    let syncPtr = 0;
+
+    function renderSyncList() {
+        const list = $('sync-list');
+        list.innerHTML = '';
+        syncLines.forEach((l, i) => {
+            const row = document.createElement('div');
+            row.className = 'sync-row' + (i === syncPtr ? ' cursor' : '') + (l.t !== null ? ' done' : '');
+            row.innerHTML =
+                '<span class="sync-time">' + (l.t !== null ? formatLrcTime(l.t) : '--:--.--') + '</span>' +
+                '<span class="sync-txt">' + escapeHtml(l.txt || '♪') + '</span>';
+            row.addEventListener('click', () => {
+                syncPtr = i;
+                if (l.t !== null && ytPlayer && ytPlayer.seekTo) ytPlayer.seekTo(Math.max(0, l.t - 1), true);
+                renderSyncList();
+            });
+            list.appendChild(row);
+        });
+        $('sync-progress').textContent = syncLines.filter(l => l.t !== null).length + '/' + syncLines.length;
+        const cursorRow = list.children[syncPtr];
+        if (cursorRow) cursorRow.scrollIntoView({ block: 'nearest' });
+    }
+
+    function formatLrcTime(sec) {
+        const s = Math.max(0, sec);
+        const m = Math.floor(s / 60);
+        const r = s - m * 60;
+        return String(m).padStart(2, '0') + ':' + r.toFixed(2).padStart(5, '0');
+    }
+
+    function startSyncMode(lines) {
+        syncLines = lines.map(l => ({ t: null, txt: l }));
+        syncPtr = 0;
+        syncMode = true;
+        clearLyricsDisplay();
+        $('sync-area').classList.remove('hidden');
+        renderSyncList();
+        toast('Modo sincronizar: aperte ESPAÇO no começo de cada verso.', 'ok', 5000);
+    }
+
+    function stampCurrentLine() {
+        if (!syncMode || !syncLines.length || !ytPlayer) return;
+        if (syncPtr >= syncLines.length) { toast('Todos os versos já foram marcados.', 'ok'); return; }
+        syncLines[syncPtr].t = Math.max(0, ytPlayer.getCurrentTime());
+        syncPtr = Math.min(syncPtr + 1, syncLines.length);
+        renderSyncList();
+    }
+
+    function undoStamp() {
+        if (!syncMode) return;
+        syncPtr = Math.max(0, syncPtr - 1);
+        if (syncLines[syncPtr]) syncLines[syncPtr].t = null;
+        renderSyncList();
+    }
+
+    function syncToLines() {
+        return syncLines
+            .filter(l => l.t !== null)
+            .map(l => [+l.t.toFixed(2), l.txt])
+            .sort((a, b) => a[0] - b[0]);
+    }
+
+    function buildLrcText(lines, item) {
+        const head = [
+            item && item.artist ? '[ar:' + item.artist + ']' : '',
+            item && item.song ? '[ti:' + item.song + ']' : '',
+            item && item.album ? '[al:' + item.album + ']' : '',
+            '[re:MTV Retro Visualizer]'
+        ].filter(Boolean);
+        return head.concat(lines.map(l => '[' + formatLrcTime(l[0]) + ']' + l[1])).join('\n');
+    }
+
+    function downloadText(filename, text) {
+        const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    }
+
+    function safeName(s) {
+        return String(s || 'letra').replace(/[^a-z0-9\-_ ]/gi, '').trim().replace(/\s+/g, '_') || 'letra';
+    }
+
+    /* =========================================================
+       11. FILE INPUT / DRAG & DROP
+       ========================================================= */
+
+    function handleLyricsFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+            const text = String(reader.result || '');
+            const dur = (ytPlayer && ytPlayer.getDuration) ? ytPlayer.getDuration() : 0;
+            const parsed = detectAndParse(text, dur);
+            if (!parsed.lines.length) {
+                toast('Não achei versos nesse arquivo.', 'err');
+                return;
+            }
+            if (setLyricsFor(currentVideoId, parsed.lines, parsed.src, file.name)) {
+                toast(parsed.src === 'spread'
+                    ? 'Letra sem tempo carregada e distribuída (' + parsed.lines.length + ' versos).'
+                    : 'Letra carregada: ' + parsed.lines.length + ' versos.', 'ok');
+            }
+        };
+        reader.onerror = () => toast('Não consegui ler o arquivo.', 'err');
+        reader.readAsText(file, 'UTF-8');
+    }
+
+    $('lyr-file-pick').addEventListener('click', () => $('lyr-file-input').click());
+    $('lyr-file-input').addEventListener('change', (e) => {
+        handleLyricsFile(e.target.files[0]);
+        e.target.value = '';
+    });
+
+    const dropHint = $('drop-hint');
+    ['dragenter', 'dragover'].forEach(ev => {
+        document.addEventListener(ev, (e) => {
+            if (!e.dataTransfer || !Array.from(e.dataTransfer.types || []).includes('Files')) return;
+            e.preventDefault();
+            dropHint.classList.add('on');
+        });
+    });
+    ['dragleave', 'dragend'].forEach(ev => {
+        document.addEventListener(ev, (e) => {
+            if (e.relatedTarget === null) dropHint.classList.remove('on');
+        });
+    });
+    document.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropHint.classList.remove('on');
+        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (!f) return;
+        if (/\.(png|jpe?g|webp|gif|svg)$/i.test(f.name)) applyLogoFile(f);
+        else handleLyricsFile(f);
+    });
+
+    /* =========================================================
+       12. CUSTOM LOGO
+       ========================================================= */
+
+    function renderLogo() {
+        const bug = $('mtv-logo-bug');
+        if (!customLogo) return;
+        bug.innerHTML = '';
+        const img = document.createElement('img');
+        img.src = customLogo;
+        img.alt = 'Logo';
+        bug.appendChild(img);
+    }
+
+    function applyLogoFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+            const dataUrl = String(reader.result || '');
+            if (dataUrl.length > 1400000) {
+                toast('Imagem muito grande para salvar — use um PNG menor (até ~1 MB).', 'err', 5000);
+                return;
+            }
+            customLogo = dataUrl;
+            try { localStorage.setItem(LOGO_KEY, customLogo); } catch (err) {
+                toast('Logo aplicado, mas não caberá na memória do navegador.', 'err');
+            }
+            renderLogo();
+            toast('Logo trocado!', 'ok');
+        };
+        reader.readAsDataURL(file);
+    }
+
+    $('btn-logo-file').addEventListener('click', () => $('logo-file-input').click());
+    $('logo-file-input').addEventListener('change', (e) => {
+        applyLogoFile(e.target.files[0]);
+        e.target.value = '';
+    });
+    $('btn-logo-reset').addEventListener('click', () => {
+        customLogo = null;
+        localStorage.removeItem(LOGO_KEY);
+        location.reload();
+    });
+
+    /* =========================================================
+       13. YOUTUBE PLAYER
+       ========================================================= */
+
+    window.onYouTubeIframeAPIReady = function () {
+        const firstVideoId = playlist.length ? playlist[0].videoId : 'I6kfin-UeAQ';
+        ytPlayer = new YT.Player('yt-player', {
+            height: '100%',
+            width: '100%',
+            videoId: firstVideoId,
+            playerVars: {
+                autoplay: 1,
+                controls: 0,
+                rel: 0,
+                modestbranding: 1,
+                iv_load_policy: 3,
+                playsinline: 1,
+                cc_load_policy: cfg.ytcc ? 1 : 0,
+                cc_lang_pref: cfg.ytccLang || 'pt'
+            },
+            events: {
+                onReady: onPlayerReady,
+                onStateChange: onPlayerStateChange,
+                onError: onPlayerError
+            }
+        });
+    };
+
+    function onPlayerReady() {
+        isPlayerReady = true;
+        if (playlist.length) {
+            updateStrapText(playlist[currentIndex]);
+            renderPlaylist();
+        }
+        applyYouTubeCC();
+        if (pendingGridLoad) {
+            pendingGridLoad = false;
+            loadTrack(0);
+        }
+        setInterval(checkPlayerTimeline, 400);
+    }
+
+    function applyYouTubeCC() {
+        if (!isPlayerReady || !ytPlayer) return;
+        try {
+            if (cfg.ytcc) {
+                ytPlayer.loadModule('captions');
+                ytPlayer.setOption('captions', 'track', { languageCode: cfg.ytccLang || 'pt' });
+            } else {
+                ytPlayer.setOption('captions', 'track', {});
+            }
+        } catch (err) {
+            console.warn('CC do YouTube indisponível:', err);
+        }
+    }
+
+    function onVideoChanged() {
+        const data = ytPlayer.getVideoData ? ytPlayer.getVideoData() : null;
+        const vid = data && data.video_id ? data.video_id : (playlist[currentIndex] || {}).videoId;
+        if (!vid) return;
+
+        currentVideoId = vid;
+        introShown = false;
+        outroShown = false;
+        activateLyrics(vid);
+        applyYouTubeCC();
+
+        // Native YouTube playlist / mix: refresh the credits for every new track
+        if (activePlaylistId && data && data.title) {
+            const parsed = parseYouTubeTitle(data.title);
+            updateStrapText({
+                artist: parsed.artist,
+                song: parsed.song,
+                album: '',
+                extra: data.author || 'MTV Music Television'
+            });
+            $('mix-status').classList.remove('hidden');
+            $('mix-status').innerHTML = 'Mix/Playlist ativo: <b>' + escapeHtml(activePlaylistId) + '</b><br>Faixa: ' +
+                escapeHtml(parsed.artist + ' — ' + parsed.song);
+        } else if (!activePlaylistId && playlist[currentIndex]) {
+            const item = playlist[currentIndex];
+            if (data && data.title && /^(CARREGANDO|MTV CLASSIC)/i.test(item.artist || '')) {
+                const parsed = parseYouTubeTitle(data.title);
+                item.artist = parsed.artist;
+                item.song = parsed.song;
+                savePlaylist();
+                updateStrapText(item);
+                renderPlaylist();
+            }
+        }
+
+        updateLyrStatus();
+
+        // Auto-fetch lyrics when this clip has none yet
+        if (cfg.lyrAuto && !lyrStore[vid]) {
+            const terms = searchTermsForCurrent();
+            if (terms.song) {
+                const dur = ytPlayer.getDuration ? ytPlayer.getDuration() : 0;
+                setTimeout(() => fetchLyricsFromLrclib(terms.artist, terms.song, dur, true), 900);
+            }
+        }
+    }
+
+    function onPlayerStateChange(event) {
+        if (event.data === YT.PlayerState.PLAYING) {
+            const data = ytPlayer.getVideoData ? ytPlayer.getVideoData() : null;
+            const vid = data && data.video_id;
+            if (vid && vid !== lastSeenVideoId) {
+                lastSeenVideoId = vid;
+                if (activePlaylistId) staticBurst();
+                onVideoChanged();
+            }
+        } else if (event.data === YT.PlayerState.ENDED) {
+            if (!activePlaylistId) {
+                loadTrack(currentIndex + 1);
+            } else {
+                introShown = false;
+                outroShown = false;
+            }
+        }
+    }
+
+    function onPlayerError() {
+        setTimeout(() => {
+            if (!activePlaylistId && playlist.length > 1) {
+                toast('Clipe bloqueado pelo YouTube — pulando para o próximo.', 'err');
+                loadTrack(currentIndex + 1);
+            }
+        }, 1500);
+    }
+
+    function formatTime(sec) {
+        if (!sec || isNaN(sec)) return '00:00';
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    }
+
+    function checkPlayerTimeline() {
+        if (!isPlayerReady || !ytPlayer || typeof ytPlayer.getCurrentTime !== 'function') return;
+        const state = ytPlayer.getPlayerState();
+        if (state !== YT.PlayerState.PLAYING) return;
+
+        const current = ytPlayer.getCurrentTime();
+        const duration = ytPlayer.getDuration();
+
+        $('time-display').textContent = formatTime(current) + ' / ' + formatTime(duration);
+
+        if (current < 3) {
+            introShown = false;
+            outroShown = false;
+        }
+
+        if (!introShown && current >= cfg.introSec && current < cfg.introSec + 2.5) {
+            introShown = true;
+            showMtvStrap();
+        }
+
+        if (duration > 35 && !outroShown && (duration - current) <= cfg.outroSec && (duration - current) > 3) {
+            outroShown = true;
+            showMtvStrap();
+        }
+    }
+
+    /* =========================================================
+       14. URL PARSING / IMPORT
+       ========================================================= */
+
+    function parseYouTubeUrl(url) {
+        url = url.trim();
+        if (!url) return null;
+
+        const listMatch = url.match(/[?&]list=([a-zA-Z0-9_-]+)/);
+        const videoMatch = url.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([a-zA-Z0-9_-]{11})/);
+        const isRadio = /[?&]start_radio=1/.test(url) || (listMatch && /^(RD|UL|LM)/.test(listMatch[1]));
+
+        if (listMatch && !videoMatch) {
+            return { type: 'playlist', listId: listMatch[1], radio: isRadio };
+        }
+        if (videoMatch) {
+            return { type: 'video', videoId: videoMatch[1], listId: listMatch ? listMatch[1] : null, radio: isRadio };
+        }
+        if (/^[a-zA-Z0-9_-]{11}$/.test(url)) {
+            return { type: 'video', videoId: url };
+        }
+        return null;
+    }
+
+    function startNativePlaylist(listId, videoId, radio) {
+        activePlaylistId = listId;
+        introShown = false;
+        outroShown = false;
+        lastSeenVideoId = null;
+        staticBurst();
+
+        if (!isPlayerReady || !ytPlayer) return;
+
+        if (radio && videoId) {
+            // Mixes (RD...) only start from their seed video; the player then chains the rest.
+            ytPlayer.loadPlaylist({ list: listId, listType: 'playlist', index: 0 });
+            setTimeout(() => {
+                try {
+                    const size = ytPlayer.getPlaylist ? (ytPlayer.getPlaylist() || []).length : 0;
+                    if (!size) {
+                        // Some mixes refuse to load as a list in embeds: fall back to the seed clip
+                        activePlaylistId = null;
+                        ytPlayer.loadVideoById(videoId);
+                        toast('Esse Mix não abriu como lista; toquei o clipe inicial. Dica: use "Salvar na playlist" no YouTube e cole o link PL...', 'err', 6500);
+                    }
+                } catch (err) { /* ignore */ }
+            }, 2500);
+        } else {
+            ytPlayer.loadPlaylist({ list: listId, listType: 'playlist' });
+        }
+        $('mix-status').classList.remove('hidden');
+        $('mix-status').innerHTML = 'Mix/Playlist ativo: <b>' + escapeHtml(listId) + '</b>';
+    }
+
+    $('btn-import-links').addEventListener('click', () => {
+        const raw = $('bulk-links-input').value;
+        const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        if (!lines.length) return;
+
+        let addedVideos = 0;
+        let startedList = false;
+
+        lines.forEach(line => {
+            const parsed = parseYouTubeUrl(line);
+            if (!parsed) return;
+
+            if (parsed.type === 'playlist' || (parsed.type === 'video' && parsed.radio && parsed.listId)) {
+                startNativePlaylist(parsed.listId, parsed.videoId, parsed.radio);
+                startedList = true;
+            } else if (parsed.type === 'video') {
+                const newIdx = playlist.length;
+                playlist.push({
+                    videoId: parsed.videoId,
+                    artist: 'CARREGANDO...',
+                    song: 'Identificando clipe...',
+                    album: '',
+                    extra: 'MTV Music Television'
+                });
+                enrichVideoMetadata(parsed.videoId, newIdx);
+                addedVideos++;
+            }
+        });
+
+        if (addedVideos || startedList) {
+            savePlaylist();
+            renderPlaylist();
+            $('bulk-links-input').value = '';
+            if (addedVideos && !startedList) {
+                document.querySelector('[data-tab="tab-playlist"]').click();
+                activePlaylistId = null;
+                loadTrack(playlist.length - addedVideos);
+                toast(addedVideos + ' clipe(s) adicionado(s).', 'ok');
+            }
+        } else {
+            toast('Nenhum link do YouTube reconhecido.', 'err');
+        }
+    });
+
+    $('btn-clear-playlist').addEventListener('click', () => {
+        playlist = [];
+        savePlaylist();
+        renderPlaylist();
+    });
+
+    $('btn-site-grid').addEventListener('click', () => {
+        if (playlist.length && !confirm('Isso troca a fila deste aparelho pela grade publicada no site. Continuar?')) return;
+        loadSiteGrid(true);
+    });
+
+    $('btn-export-pl').addEventListener('click', () => {
+        downloadText('mtv_playlist.json', JSON.stringify({ playlist: playlist, lyrics: lyrStore }, null, 2));
+        toast('Fila e letras exportadas.', 'ok');
+    });
+
+    $('btn-import-pl').addEventListener('click', () => {
+        const inp = document.createElement('input');
+        inp.type = 'file';
+        inp.accept = '.json';
+        inp.addEventListener('change', () => {
+            const f = inp.files[0];
+            if (!f) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const data = JSON.parse(String(reader.result));
+                    if (Array.isArray(data.playlist)) {
+                        playlist = data.playlist;
+                        savePlaylist();
+                    }
+                    if (data.lyrics && typeof data.lyrics === 'object') {
+                        lyrStore = Object.assign(lyrStore, data.lyrics);
+                        saveLyrStore();
+                    }
+                    renderPlaylist();
+                    toast('Fila importada.', 'ok');
+                } catch (err) {
+                    toast('Arquivo inválido.', 'err');
+                }
+            };
+            reader.readAsText(f, 'UTF-8');
+        });
+        inp.click();
+    });
+
+    /* =========================================================
+       15. FULLSCREEN
+       ========================================================= */
+
+    function toggleFullScreen() {
+        const tvScreen = $('tv-screen');
+        const isNativeFs = document.fullscreenElement || document.webkitFullscreenElement;
+        const isCssFs = document.body.classList.contains('tv-fullscreen-mode');
+
+        if (!isNativeFs && !isCssFs) {
+            document.body.classList.add('tv-fullscreen-mode');
+            if (tvScreen.requestFullscreen) tvScreen.requestFullscreen().catch(() => {});
+            else if (tvScreen.webkitRequestFullscreen) tvScreen.webkitRequestFullscreen();
+        } else {
+            document.body.classList.remove('tv-fullscreen-mode');
+            if (isNativeFs) {
+                if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+                else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+            }
+        }
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+        if (!document.fullscreenElement) document.body.classList.remove('tv-fullscreen-mode');
+    });
+
+    const tvScreenEl = $('tv-screen');
+    const fsHudEl = $('fs-hud');
+    tvScreenEl.addEventListener('mousemove', () => {
+        tvScreenEl.classList.remove('hide-cursor');
+        fsHudEl.classList.add('show-hud');
+        if (cursorTimeout) clearTimeout(cursorTimeout);
+        cursorTimeout = setTimeout(() => {
+            tvScreenEl.classList.add('hide-cursor');
+            fsHudEl.classList.remove('show-hud');
+        }, 2500);
+    });
+
+    /* =========================================================
+       16. TRANSPORT & UI EVENTS
+       ========================================================= */
+
+    function togglePlayPause() {
+        if (!isPlayerReady || !ytPlayer) return;
+        if (ytPlayer.getPlayerState() === YT.PlayerState.PLAYING) ytPlayer.pauseVideo();
+        else ytPlayer.playVideo();
+    }
+
+    function nextTrack() {
+        if (activePlaylistId && ytPlayer) {
+            staticBurst();
+            ytPlayer.nextVideo();
+        } else {
+            loadTrack(currentIndex + 1);
+        }
+    }
+
+    function prevTrack() {
+        if (activePlaylistId && ytPlayer) {
+            staticBurst();
+            ytPlayer.previousVideo();
+        } else {
+            loadTrack(currentIndex - 1);
+        }
+    }
+
+    function toggleLyrics() {
+        cfg.lyrOn = !cfg.lyrOn;
+        saveCfg();
+        applyCfg();
+        pushCfgToInputs();
+        toast('Legenda ' + (cfg.lyrOn ? 'ligada' : 'desligada') + '.');
+    }
+
+    function toggleAspect() {
+        cfg.aspect = cfg.aspect === '4:3' ? '16:9' : '4:3';
+        if (cfg.aspectPerClip) rememberAspectForClip();
+        saveCfg();
+        applyCfg();
+        pushCfgToInputs();
+    }
+
+    $('btn-fullscreen').addEventListener('click', toggleFullScreen);
+    $('fs-exit').addEventListener('click', toggleFullScreen);
+    $('btn-trigger-strap').addEventListener('click', () => showMtvStrap());
+    $('fs-strap').addEventListener('click', () => showMtvStrap());
+    $('btn-play').addEventListener('click', togglePlayPause);
+    $('fs-play').addEventListener('click', togglePlayPause);
+    $('btn-next').addEventListener('click', nextTrack);
+    $('fs-next').addEventListener('click', nextTrack);
+    $('btn-prev').addEventListener('click', prevTrack);
+    $('fs-prev').addEventListener('click', prevTrack);
+    $('btn-toggle-lyrics').addEventListener('click', toggleLyrics);
+    $('fs-lyr').addEventListener('click', toggleLyrics);
+    $('btn-aspect').addEventListener('click', toggleAspect);
+
+    $('btn-toggle-sidebar').addEventListener('click', () => {
+        $('sidebar').classList.toggle('hidden');
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            btn.classList.add('active');
+            $(btn.dataset.tab).classList.add('active');
+            if (btn.dataset.tab === 'tab-lyrics') updateLyrStatus();
+        });
+    });
+
+    $('btn-save-meta').addEventListener('click', () => {
+        const updated = {
+            videoId: playlist[currentIndex] ? playlist[currentIndex].videoId : currentVideoId,
+            artist: $('input-artist').value,
+            song: $('input-song').value,
+            album: $('input-album').value,
+            extra2: $('input-extra2').value,
+            extra: $('input-extra').value,
+            aspect: playlist[currentIndex] ? playlist[currentIndex].aspect : undefined
+        };
+        if (playlist[currentIndex] && !activePlaylistId) {
+            playlist[currentIndex] = updated;
+            savePlaylist();
+            renderPlaylist();
+        }
+        updateStrapText(updated);
+        showMtvStrap();
+        updateLyrStatus();
+    });
+
+    $('select-logo-pos').addEventListener('change', (e) => {
+        const p = POS_PRESETS[e.target.value];
+        if (!p) return;
+        Object.assign(cfg, p);
+        saveCfg();
+        applyCfg();
+        pushCfgToInputs();
+    });
+
+    $('btn-reset-pos').addEventListener('click', () => {
+        ['logoX', 'logoY', 'logoSize', 'logoOpacity', 'strapX', 'strapY', 'strapScale'].forEach(k => cfg[k] = DEFAULTS[k]);
+        saveCfg();
+        applyCfg();
+        pushCfgToInputs();
+        toast('Logo e caracteres voltaram ao padrão.');
+    });
+
+    $('btn-lyr-reset-pos').addEventListener('click', () => {
+        ['lyrX', 'lyrY', 'lyrScale', 'lyrOffset'].forEach(k => cfg[k] = DEFAULTS[k]);
+        saveCfg();
+        applyCfg();
+        pushCfgToInputs();
+    });
+
+    /* =========================================================
+       17. LYRICS TAB BUTTONS
+       ========================================================= */
+
+    $('btn-fetch-lyr').addEventListener('click', () => {
+        const terms = searchTermsForCurrent();
+        if (!terms.song) { toast('Nenhum clipe tocando.', 'err'); return; }
+        const dur = (ytPlayer && ytPlayer.getDuration) ? ytPlayer.getDuration() : 0;
+        fetchLyricsFromLrclib(terms.artist, terms.song, dur, false);
+    });
+
+    $('btn-fetch-lyr-manual').addEventListener('click', () => {
+        const item = searchTermsForCurrent();
+        const artist = prompt('Artista para a busca:', item.artist || '');
+        if (artist === null) return;
+        const song = prompt('Música para a busca:', item.song || '');
+        if (song === null) return;
+        const dur = (ytPlayer && ytPlayer.getDuration) ? ytPlayer.getDuration() : 0;
+        fetchLyricsFromLrclib(artist, song, dur, false);
+    });
+
+    $('btn-lyr-del').addEventListener('click', () => {
+        if (!currentVideoId || !lyrStore[currentVideoId]) { toast('Este clipe não tem letra salva.'); return; }
+        delete lyrStore[currentVideoId];
+        saveLyrStore();
+        activeLyr = null;
+        clearLyricsDisplay();
+        renderPlaylist();
+        updateLyrStatus();
+        toast('Letra apagada deste clipe.');
+    });
+
+    $('btn-prep-sync').addEventListener('click', () => {
+        const text = $('lyr-paste').value;
+        const lines = splitPlainLines(text);
+        if (!lines.filter(Boolean).length) { toast('Cole a letra primeiro.', 'err'); return; }
+        startSyncMode(lines);
+    });
+
+    $('btn-spread').addEventListener('click', () => {
+        const text = $('lyr-paste').value;
+        const lines = splitPlainLines(text);
+        if (!lines.filter(Boolean).length) { toast('Cole a letra primeiro.', 'err'); return; }
+        const dur = (ytPlayer && ytPlayer.getDuration) ? ytPlayer.getDuration() : 210;
+        const spread = spreadPlainLines(lines, dur);
+        if (setLyricsFor(currentVideoId, spread, 'spread', 'colada')) {
+            toast('Distribuí ' + spread.length + ' versos pela música. Ajuste com [ e ].', 'ok', 5000);
+        }
+    });
+
+    $('btn-sync-stamp').addEventListener('click', stampCurrentLine);
+    $('btn-sync-undo').addEventListener('click', undoStamp);
+
+    $('btn-sync-save').addEventListener('click', () => {
+        const lines = syncToLines();
+        if (!lines.length) { toast('Marque pelo menos um verso.', 'err'); return; }
+        const missing = syncLines.length - lines.length;
+        if (missing > 0 && !confirm(missing + ' verso(s) ainda sem marcação serão descartados. Salvar assim mesmo?')) return;
+        if (setLyricsFor(currentVideoId, lines, 'manual', 'sincronizada')) {
+            syncMode = false;
+            toast('Letra salva neste clipe (' + lines.length + ' versos).', 'ok');
+        }
+    });
+
+    $('btn-sync-export').addEventListener('click', () => {
+        const lines = syncToLines();
+        if (!lines.length) { toast('Marque pelo menos um verso.', 'err'); return; }
+        const item = currentItem() || {};
+        downloadText(safeName(item.artist) + '-' + safeName(item.song) + '.lrc', buildLrcText(lines, item));
+    });
+
+    $('btn-cc-list').addEventListener('click', () => {
+        if (!isPlayerReady || !ytPlayer) return;
+        try {
+            ytPlayer.loadModule('captions');
+            setTimeout(() => {
+                const list = ytPlayer.getOption('captions', 'tracklist') || [];
+                if (!list.length) { toast('Este clipe não oferece legenda do YouTube.', 'err'); return; }
+                const codes = list.map(t => t.languageCode + (t.displayName ? ' (' + t.displayName + ')' : '')).join(', ');
+                toast('Faixas disponíveis: ' + codes, 'ok', 8000);
+            }, 700);
+        } catch (err) {
+            toast('Não consegui ler as faixas de CC.', 'err');
+        }
+    });
+
+    /* =========================================================
+       18. KEYBOARD & FIRE TV REMOTE
+       ========================================================= */
+
+    document.addEventListener('keydown', (e) => {
+        const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName);
+
+        // Sync mode shortcuts work even with the panel focused on a button
+        if (syncMode && !typing) {
+            if (e.code === 'Space') { e.preventDefault(); stampCurrentLine(); return; }
+            if (e.key === 'Backspace') { e.preventDefault(); undoStamp(); return; }
+        }
+        if (typing) return;
+
+        switch (e.key) {
+            case 'f': case 'F':
+                e.preventDefault(); toggleFullScreen(); break;
+            case 'c': case 'C':
+                e.preventDefault(); showMtvStrap(); break;
+            case 'n': case 'N': case 'ArrowRight': case 'MediaTrackNext':
+                e.preventDefault(); nextTrack(); break;
+            case 'p': case 'P': case 'ArrowLeft': case 'MediaTrackPrevious':
+                e.preventDefault(); prevTrack(); break;
+            case 'l': case 'L': case 'ContextMenu':
+                e.preventDefault(); toggleLyrics(); break;
+            case 'a': case 'A': case 'ArrowDown':
+                e.preventDefault(); toggleAspect(); break;
+            case 'ArrowUp':
+                e.preventDefault(); showMtvStrap(); break;
+            case 'Enter': {
+                // On a TV remote, OK has to press whatever is selected on screen.
+                const el = document.activeElement;
+                if (el && ['BUTTON', 'A', 'LABEL'].includes(el.tagName)) return;
+                e.preventDefault(); togglePlayPause(); break;
+            }
+            case 'MediaPlayPause': case ' ':
+                e.preventDefault(); togglePlayPause(); break;
+            case '[':
+                cfg.lyrOffset = Math.round((cfg.lyrOffset - 0.2) * 10) / 10;
+                saveCfg(); applyCfg(); pushCfgToInputs();
+                toast('Letra: ' + cfg.lyrOffset.toFixed(1) + 's', null, 1200);
+                break;
+            case ']':
+                cfg.lyrOffset = Math.round((cfg.lyrOffset + 0.2) * 10) / 10;
+                saveCfg(); applyCfg(); pushCfgToInputs();
+                toast('Letra: ' + cfg.lyrOffset.toFixed(1) + 's', null, 1200);
+                break;
+            case 'Escape':
+                document.body.classList.remove('tv-fullscreen-mode');
+                break;
+        }
+    });
+
+    /* =========================================================
+       19. BOOT
+       ========================================================= */
+
+    if (!savedPlaylist) loadSiteGrid(false);
+
+    renderLogo();
+    pushCfgToInputs();
+    applyCfg();
+    renderPlaylist();
+    if (playlist[currentIndex]) {
+        currentVideoId = playlist[currentIndex].videoId;
+        updateStrapText(playlist[currentIndex]);
+        activateLyrics(currentVideoId);
+    }
+    </script>
+</body>
+</html>

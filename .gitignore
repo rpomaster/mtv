@@ -1,0 +1,5 @@
+backup_versao_anterior/
+.claude/
+*.zip
+Thumbs.db
+desktop.ini

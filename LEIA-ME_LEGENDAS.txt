@@ -1,0 +1,111 @@
+===========================================================
+  MTV RETRO VISUALIZER - EDICAO PC + LEGENDAS
+  Como usar as novidades
+===========================================================
+
+COMO ABRIR
+----------
+De dois cliques em "Iniciar_MTV_Windows.bat".
+Ele sobe um servidor local (http://localhost:8090) e abre o navegador.
+Abrir o HTML direto com dois cliques tambem funciona, mas varios
+clipes oficiais (VEVO) sao bloqueados pelo YouTube nesse modo.
+
+O arquivo antigo esta guardado em: backup_versao_anterior\
+
+
+===========================================================
+1) LEGENDAS / LETRAS  (aba "Letras")
+===========================================================
+Sao 4 formas de ter letra, da mais automatica para a mais caprichada:
+
+a) BUSCA AUTOMATICA
+   Botao "Buscar letra agora". Ele procura a letra JA SINCRONIZADA
+   no LRCLIB (banco publico e gratuito, mantido pela comunidade).
+   Se a opcao "Buscar sozinho ao trocar de clipe" estiver marcada,
+   ele faz isso sozinho toda vez que entra um clipe novo.
+   A busca usa o titulo real do video no YouTube, entao acerta
+   bastante. Se errar, use o botao da caneta ao lado para digitar
+   o nome certo do artista e da musica.
+
+b) ARQUIVO DE LETRA
+   Aceita .lrc, .srt, .vtt e .txt.
+   Clique em "Escolher arquivo" OU simplesmente arraste o arquivo
+   e solte em cima da TV.
+   (Arrastar um PNG em cima da TV troca o logo.)
+
+c) COLAR E SINCRONIZAR NA MAO (fica perfeito)
+   - Cole a letra na caixa, um verso por linha.
+   - Clique em "Preparar p/ sincronizar".
+   - Com o clipe tocando, aperte ESPACO no comecinho de cada verso.
+   - BACKSPACE desfaz a ultima marcacao.
+   - "Salvar neste clipe" guarda, e o botao ".lrc" baixa o arquivo
+     pronto para voce guardar ou usar em outro aparelho.
+
+d) DISTRIBUIR (quebra-galho)
+   Cola a letra e clique em "Distribuir": ele espalha os versos pela
+   duracao da musica. Nao fica no tempo exato, mas ja da o clima.
+   Nesse modo aparece um aviso "LETRA APROXIMADA" na tela.
+   Use as teclas [ e ] para adiantar/atrasar ate encaixar.
+
+e) CC DO YOUTUBE
+   No fim da aba "Letras" da para ligar a legenda oficial do proprio
+   YouTube, quando o clipe tiver. Ela aparece com a cara do YouTube,
+   entao e melhor desligar a legenda da MTV para nao sobrepor.
+
+A letra fica salva POR CLIPE no navegador. Clipes com letra ganham
+uma etiqueta verde "LETRA" na lista.
+Aparencia (estilo karaoke / amarelo / caixa preta), tamanho, altura e
+atraso tem controles deslizantes na mesma aba.
+
+
+===========================================================
+2) O QUE MAIS ENTROU NESTA VERSAO
+===========================================================
+- Mix / Radio do YouTube (list=RD... e start_radio=1): toca em
+  sequencia e os caracteres se atualizam a cada musica.
+  OBS: alguns Mix o YouTube se recusa a abrir dentro de sites; nesse
+  caso ele avisa e toca o clipe inicial. Solucao: salve o Mix como
+  playlist no YouTube e cole o link PL...
+- Sliders de TAMANHO, X e Y para o logo E para os caracteres.
+- Logo proprio: PNG, WebP ou GIF transparente (aba Logo & TV).
+- Estilo dos caracteres: Anos 80 original (artista em caixa alta e
+  baixa, musica entre aspas, album em italico), Anos 90 (tudo
+  maiusculo) e Anos 2000 minimalista.
+- Enquadramento 4:3: joga logo e letras para dentro da imagem do
+  clipe antigo. Da para deixar fixo ou lembrar por clipe.
+- Filtros de imagem: VHS, Tubo Quente, Tubo Frio, Fita Gastada,
+  Super-8, Neon e Preto e Branco, mais scanlines, vinheta e flicker.
+- Chiado de troca de canal (visual e, se quiser, com som).
+- Exportar/importar a fila inteira (com as letras) em arquivo .json
+  pelos botoes 💾 e 📂 da aba Playlist. E assim que voce leva tudo
+  do PC para a TV.
+- Aba Fire TV com o passo a passo e o controle remoto ja mapeado.
+
+
+===========================================================
+3) TECLADO
+===========================================================
+  F  .... tela cheia (F11 tambem)
+  ESC ... sai da tela cheia
+  C  .... chama os caracteres da MTV
+  L  .... liga/desliga a legenda
+  A  .... alterna 4:3 e 16:9
+  N  .... proximo clipe      P .... clipe anterior
+  ESPACO  play/pause (no modo sincronizar, marca o verso)
+  [ e ]   atrasa / adianta a letra em 0,2s
+
+CONTROLE DO FIRE TV
+  Cima = caracteres | Baixo = 4:3/16:9
+  Direita/Esquerda = troca de clipe | OK ou Play/Pause = pausa
+
+
+===========================================================
+4) OBSERVACOES
+===========================================================
+- Tudo (playlist, letras, logo e ajustes) fica salvo no navegador
+  daquele aparelho. Trocou de navegador ou de maquina, use o
+  exportar/importar da aba Playlist.
+- A busca de letra precisa de internet. Sem internet, as letras ja
+  salvas continuam funcionando normalmente.
+- As letras vem do LRCLIB ou do arquivo que voce mesmo carregar;
+  o programa nao guarda nenhuma letra dentro dele.
