@@ -128,6 +128,29 @@
             outline-offset: 2px;
         }
 
+        /* TV mode: bigger targets, and a margin the TV's overscan can eat
+           without swallowing the controls. */
+        body.tv-mode { padding: 2.5vh 2vw; }
+        body.tv-mode.tv-fullscreen-mode { padding: 0; }
+        body.tv-mode header { height: 70px; }
+        body.tv-mode .brand h1 { font-size: 21px; }
+        body.tv-mode .btn { padding: 13px 20px; font-size: 16px; border-radius: 9px; }
+        body.tv-mode .btn-sm { padding: 9px 14px; font-size: 14px; }
+        body.tv-mode .tab-btn { padding: 15px 6px; font-size: 14px; }
+        body.tv-mode .sidebar { width: 470px; }
+        body.tv-mode .playlist-item { padding: 15px 18px; }
+        body.tv-mode .item-artist { font-size: 17px; }
+        body.tv-mode .item-song { font-size: 15px; }
+        body.tv-mode .form-control { padding: 13px 15px; font-size: 16px; }
+        body.tv-mode .check-row { font-size: 16px; margin-bottom: 14px; }
+        body.tv-mode .help-box { font-size: 14px; }
+        body.tv-mode .btn:focus-visible,
+        body.tv-mode .tab-btn:focus-visible,
+        body.tv-mode .playlist-item:focus-visible { outline-width: 5px; }
+
+        .station-item { cursor: pointer; }
+        .station-item .item-artist { color: var(--mtv-cyan); }
+
         .btn-sm {
             padding: 5px 9px;
             font-size: 11px;
@@ -1071,6 +1094,7 @@
                     <button class="btn" id="fs-play" title="Play / Pause">⏯</button>
                     <button class="btn" id="fs-next" title="Próximo Clipe (N)">⏭</button>
                     <button class="btn" id="fs-lyr" title="Letra (L)">🎤</button>
+                    <button class="btn" id="fs-radio" title="Trocar de estação (R)">📻</button>
                     <button class="btn" id="fs-strap" title="Mostrar Créditos (C)">✨ Créditos</button>
                     <button class="btn btn-primary" id="fs-exit" title="Sair da Tela Cheia (ESC)">✕ Sair (ESC)</button>
                 </div>
@@ -1124,17 +1148,27 @@
 
             <!-- TAB 2: ADD LINKS / PLAYLIST / MIX -->
             <div class="tab-content" id="tab-add">
+                <div class="section-title">Rádio — você não sabe o que vem</div>
                 <div class="help-box">
-                    Cole <strong>vários links</strong> (um por linha), uma <strong>Playlist</strong> (<code>list=PL...</code>) ou um <strong>Mix / Rádio do YouTube</strong> (<code>list=RD...</code> / <code>start_radio=1</code>) — nesse caso o YouTube vai emendando as músicas sozinho e os caracteres se atualizam a cada faixa.
+                    Cada estação parte de uma música e o YouTube emenda sozinho cerca de 100 clipes parecidos. É o mesmo "Mix" do app do YouTube, e os caracteres da MTV trocam a cada faixa.
+                </div>
+                <div id="radio-stations" class="playlist-items" style="margin-bottom:12px;"></div>
+                <button class="btn btn-cyan" id="btn-radio-random" style="width:100%; justify-content:center; padding:12px;">
+                    📻 Trocar de estação (R)
+                </button>
+                <div id="mix-status" class="lyr-status hidden" style="margin-top:12px;"></div>
+
+                <div class="section-title">Colar links</div>
+                <div class="help-box">
+                    Vários links (um por linha), uma <strong>Playlist</strong> (<code>list=PL...</code>) ou um <strong>Mix/Rádio</strong> (<code>list=RD...</code>). Links soltos entram na fila; playlist e rádio começam a tocar na hora.
                 </div>
                 <div class="form-group">
-                    <label>Links de Clipes, Playlist ou Mix</label>
-                    <textarea class="form-control" id="bulk-links-input" placeholder="https://www.youtube.com/watch?v=...&#10;https://youtu.be/...&#10;https://www.youtube.com/playlist?list=PL...&#10;https://www.youtube.com/watch?v=XXXX&list=RDXXXX&start_radio=1"></textarea>
+                    <textarea class="form-control" id="bulk-links-input" placeholder="https://www.youtube.com/watch?v=...&#10;https://youtu.be/...&#10;https://www.youtube.com/playlist?list=PL..."></textarea>
                 </div>
                 <button class="btn btn-primary" id="btn-import-links" style="width:100%; justify-content:center; padding:11px;">
                     🚀 Adicionar à Programação MTV
                 </button>
-                <div id="mix-status" class="lyr-status hidden" style="margin-top:12px;"></div>
+            
             </div>
 
             <!-- TAB 3: EDIT CREDITS -->
@@ -1288,6 +1322,15 @@
                     <input type="file" id="logo-file-input" accept="image/*" class="hidden">
                 </div>
                 <div class="form-group">
+                    <label>Rodízio de logos (pasta do site)</label>
+                    <select class="form-control" data-cfg="logoRotate">
+                        <option value="off">Sempre o mesmo logo</option>
+                        <option value="clipe">Trocar a cada clipe</option>
+                        <option value="sessao">Sortear ao abrir o site</option>
+                    </select>
+                    <div id="logo-site-info" style="font-size:11px; color:var(--text-muted); margin-top:5px;"></div>
+                </div>
+                <div class="form-group">
                     <label>Posição rápida</label>
                     <select class="form-control" id="select-logo-pos">
                         <option value="top-left">Canto Superior Esquerdo (Padrão MTV)</option>
@@ -1359,6 +1402,8 @@
                     <label>Selo do Programa (canto direito)</label>
                     <input type="text" class="form-control" data-cfg="badgeText" placeholder="Deixe vazio para ocultar">
                 </div>
+                <label class="check-row"><input type="checkbox" data-cfg="badgeRandom"> Sortear o programa a cada clipe</label>
+                <div id="badge-list-info" style="font-size:11px; color:var(--text-muted); margin:-4px 0 12px;"></div>
                 <button class="btn btn-sm" id="btn-reset-pos">↺ Resetar logo e caracteres</button>
 
                 <div class="section-title">Imagem & TV</div>
@@ -1388,6 +1433,13 @@
                 <label class="check-row"><input type="checkbox" data-cfg="flicker"> Tremidinha de tubo (flicker)</label>
                 <label class="check-row"><input type="checkbox" data-cfg="staticFx"> Chiado visual ao trocar de clipe</label>
                 <label class="check-row"><input type="checkbox" data-cfg="staticSound"> Som de chiado ao trocar de clipe</label>
+
+                <div class="section-title">Modo TV</div>
+                <div class="help-box">
+                    Deixa botões e textos bem maiores e afasta tudo das bordas, por causa do corte que a TV faz na imagem. Ligue na Fire TV, atalho <span class="kbd">T</span>.
+                </div>
+                <label class="check-row"><input type="checkbox" data-cfg="tvMode"> Ligar o Modo TV</label>
+                <label class="check-row"><input type="checkbox" data-cfg="radioAuto"> Abrir já no rádio (em aparelho novo)</label>
             </div>
 
             <!-- TAB 6: FIRE TV -->
@@ -1459,7 +1511,9 @@
         // lyrics
         lyrOn: true, lyrStyle: 'karaoke', lyrX: 50, lyrY: 16, lyrScale: 1, lyrOffset: 0,
         lyrNext: true, lyrNote: true, lyrAuto: true, lyrPlainOk: true, lyrMaxHold: 7,
-        ytcc: false, ytccLang: 'pt'
+        ytcc: false, ytccLang: 'pt',
+        // station / tv
+        badgeRandom: true, logoRotate: 'off', tvMode: false, radioAuto: true
     };
 
     const POS_PRESETS = {
@@ -1484,6 +1538,14 @@
     const cfg = Object.assign({}, DEFAULTS, readJSON(CFG_KEY, {}));
     let lyrStore = readJSON(LYR_KEY, {});      // { videoId: { lines:[[t,txt]], src, offset, title } }
     let customLogo = localStorage.getItem(LOGO_KEY) || null;
+
+    // Published alongside the site, so they are the same on every device
+    let siteRadio = [];
+    let siteProgramas = [];
+    let siteLogos = [];
+    let gridLoaded = false;
+    let bootDone = false;
+    let currentStation = null;
 
     function savePlaylist() { localStorage.setItem(PL_KEY, JSON.stringify(playlist)); }
     function saveCfg() { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); }
@@ -1573,14 +1635,11 @@
         $('crt-vignette').classList.toggle('hidden', !cfg.vignette);
         $('crt-flicker').classList.toggle('hidden', !cfg.flicker);
 
-        // Program badge
-        const badge = $('program-badge');
-        if (cfg.badgeText && cfg.badgeText.trim()) {
-            badge.textContent = cfg.badgeText;
-            badge.classList.remove('hidden');
-        } else {
-            badge.classList.add('hidden');
-        }
+        document.body.classList.toggle('tv-mode', !!cfg.tvMode);
+
+        pickSiteLogo(false);
+        renderLogo();
+        updateBadge();
 
         // Header buttons
         $('btn-aspect').textContent = '🖼 Tela: ' + cfg.aspect;
@@ -1800,18 +1859,40 @@
     }
 
     // playlist.json sits next to index.html on the server, so every device
-    // (phone, Fire TV, another PC) opens with the same programming.
+    // (phone, Fire TV, another PC) opens with the same stations, programming,
+    // logos and grid. Nothing here is per-device.
     async function loadSiteGrid(force) {
         try {
             const res = await fetch('playlist.json?v=' + Date.now(), { cache: 'no-store' });
             if (!res.ok) throw new Error('HTTP ' + res.status);
             const data = await res.json();
-            const list = Array.isArray(data) ? data : data.playlist;
-            if (!Array.isArray(list) || !list.length) throw new Error('vazio');
 
-            playlist = list;
-            currentIndex = 0;
-            savePlaylist();
+            siteRadio = Array.isArray(data.radio) ? data.radio.filter(r => r && r.videoId) : [];
+            siteProgramas = Array.isArray(data.programas) ? data.programas.filter(Boolean) : [];
+            siteLogos = Array.isArray(data.logos) ? data.logos.filter(Boolean) : [];
+            renderStations();
+            updateSiteInfo();
+            pickSiteLogo(false);
+            pickBadge();
+            renderLogo();
+            updateBadge();
+
+            const list = Array.isArray(data) ? data : data.playlist;
+            if (Array.isArray(list) && list.length && (force || !savedPlaylist)) {
+                playlist = list;
+                currentIndex = 0;
+                savePlaylist();
+                renderPlaylist();
+                if (isPlayerReady && force) {
+                    loadTrack(0);
+                } else if (ytPlayer && !isPlayerReady) {
+                    pendingGridLoad = true;
+                } else if (!isPlayerReady && playlist[0]) {
+                    currentVideoId = playlist[0].videoId;
+                    updateStrapText(playlist[0]);
+                    activateLyrics(currentVideoId);
+                }
+            }
 
             if (data.lyrics && typeof data.lyrics === 'object') {
                 // Whatever this device already has wins over the published copy.
@@ -1819,22 +1900,112 @@
                 saveLyrStore();
             }
 
-            renderPlaylist();
-            if (isPlayerReady) {
-                loadTrack(0);
-            } else if (ytPlayer) {
-                pendingGridLoad = true;
-            } else if (playlist[0]) {
-                currentVideoId = playlist[0].videoId;
-                updateStrapText(playlist[0]);
-                activateLyrics(currentVideoId);
-            }
-            if (force) toast('Grade do site carregada (' + list.length + ' clipes).', 'ok');
+            if (force) toast('Grade do site carregada.', 'ok');
             return true;
         } catch (err) {
-            if (force) toast('Não achei o playlist.json do site.', 'err');
+            if (force) toast('Nao achei o playlist.json do site.', 'err');
             return false;
+        } finally {
+            gridLoaded = true;
+            maybeAutoStart();
         }
+    }
+
+    // On a device that never saw this site, open straight into a random station.
+    function maybeAutoStart() {
+        if (bootDone || !isPlayerReady || !gridLoaded) return;
+        bootDone = true;
+        if (!savedPlaylist && cfg.radioAuto && siteRadio.length) {
+            randomStation();
+        } else if (pendingGridLoad) {
+            pendingGridLoad = false;
+            loadTrack(0);
+        }
+    }
+
+    /* ---- Estacoes de radio ---- */
+
+    function renderStations() {
+        const box = $('radio-stations');
+        if (!box) return;
+        box.innerHTML = '';
+        if (!siteRadio.length) {
+            box.innerHTML = '<div style="font-size:12px; color:var(--text-muted);">Nenhuma estacao no playlist.json ainda.</div>';
+            return;
+        }
+        siteRadio.forEach((st, i) => {
+            const div = document.createElement('div');
+            div.className = 'playlist-item station-item' + (st === currentStation ? ' active' : '');
+            div.tabIndex = 0;
+            div.innerHTML =
+                '<div class="item-info">' +
+                    '<div class="item-artist">📻 ' + escapeHtml(st.nome || ("Estação " + (i + 1))) + '</div>' +
+                    '<div class="item-song">' + escapeHtml(st.descricao || 'radio do YouTube') + '</div>' +
+                '</div>';
+            div.addEventListener('click', () => startStation(st));
+            box.appendChild(div);
+        });
+    }
+
+    function startStation(st) {
+        if (!st || !st.videoId) return;
+        currentStation = st;
+        renderStations();
+        toast('Estacao: ' + (st.nome || 'Radio'), 'ok');
+        startNativePlaylist('RD' + st.videoId, st.videoId, true);
+    }
+
+    function randomStation() {
+        if (!siteRadio.length) { toast('Nenhuma estacao cadastrada no playlist.json.', 'err'); return; }
+        let st = siteRadio[Math.floor(Math.random() * siteRadio.length)];
+        for (let i = 0; i < 12 && siteRadio.length > 1 && st === currentStation; i++) {
+            st = siteRadio[Math.floor(Math.random() * siteRadio.length)];
+        }
+        startStation(st);
+    }
+
+    /* ---- Logo publicado e rodizio ---- */
+
+    function pickSiteLogo(advance) {
+        if (!siteLogos.length) { activeSiteLogo = null; return; }
+        if (cfg.logoRotate === 'off') {
+            activeSiteLogo = siteLogos[0];
+        } else if (cfg.logoRotate === 'sessao') {
+            if (!activeSiteLogo) activeSiteLogo = siteLogos[Math.floor(Math.random() * siteLogos.length)];
+        } else if (advance || !activeSiteLogo) {
+            logoIdx = (logoIdx + 1) % siteLogos.length;
+            activeSiteLogo = siteLogos[logoIdx];
+        }
+    }
+
+    /* ---- Selo do programa ---- */
+
+    function pickBadge() {
+        const pool = siteProgramas.length ? siteProgramas : [];
+        if (!cfg.badgeRandom || pool.length < 2) { currentBadge = null; return; }
+        currentBadge = pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function updateBadge() {
+        const badge = $('program-badge');
+        const txt = (cfg.badgeRandom && currentBadge) ? currentBadge : cfg.badgeText;
+        if (txt && String(txt).trim()) {
+            badge.textContent = txt;
+            badge.classList.remove('hidden');
+        } else {
+            badge.classList.add('hidden');
+        }
+    }
+
+    function updateSiteInfo() {
+        const l = $('logo-site-info');
+        if (l) l.textContent = siteLogos.length
+            ? siteLogos.length + ' logo(s) publicados na pasta do site.'
+            : 'Nenhum logo na pasta do site - coloque PNGs em logos/ e liste no playlist.json.';
+        const b = $('badge-list-info');
+        if (b) b.textContent = siteProgramas.length
+            ? 'Sorteia entre: ' + siteProgramas.join(' / ')
+            : 'Sem lista no playlist.json - usa o texto acima.';
     }
 
     function rememberAspectForClip() {
@@ -1887,6 +2058,11 @@
 
     let activeLyr = null;     // { lines: [[t, txt]], src, offset }
     let lyrPtr = -1;
+    let activeSiteLogo = null;
+    let logoIdx = -1;
+    let currentBadge = null;
+    let builtinLogoHtml = null;
+    let renderedLogoSrc = undefined;
 
     function clearLyricsDisplay() {
         $('lyr-now').classList.remove('on');
@@ -2348,13 +2524,24 @@
        12. CUSTOM LOGO
        ========================================================= */
 
+    // Priority: this device's own upload > a logo published with the site > the built-in mark
     function renderLogo() {
         const bug = $('mtv-logo-bug');
-        if (!customLogo) return;
+        if (builtinLogoHtml === null) builtinLogoHtml = bug.innerHTML;
+        const src = customLogo || activeSiteLogo || null;
+        if (src === renderedLogoSrc) return;
+        renderedLogoSrc = src;
+        if (!src) { bug.innerHTML = builtinLogoHtml; return; }
         bug.innerHTML = '';
         const img = document.createElement('img');
-        img.src = customLogo;
+        img.src = src;
         img.alt = 'Logo';
+        img.addEventListener('error', () => {
+            toast('Nao consegui carregar o logo ' + src, 'err');
+            activeSiteLogo = null;
+            renderedLogoSrc = undefined;
+            renderLogo();
+        });
         bug.appendChild(img);
     }
 
@@ -2423,10 +2610,7 @@
             renderPlaylist();
         }
         applyYouTubeCC();
-        if (pendingGridLoad) {
-            pendingGridLoad = false;
-            loadTrack(0);
-        }
+        maybeAutoStart();
         setInterval(checkPlayerTimeline, 400);
     }
 
@@ -2454,6 +2638,9 @@
         outroShown = false;
         activateLyrics(vid);
         applyYouTubeCC();
+
+        if (cfg.logoRotate === 'clipe') { pickSiteLogo(true); renderLogo(); }
+        if (cfg.badgeRandom) { pickBadge(); updateBadge(); }
 
         // Native YouTube playlist / mix: refresh the credits for every new track
         if (activePlaylistId && data && data.title) {
@@ -2591,11 +2778,11 @@
             setTimeout(() => {
                 try {
                     const size = ytPlayer.getPlaylist ? (ytPlayer.getPlaylist() || []).length : 0;
-                    if (!size) {
+                    if (size <= 1) {
                         // Some mixes refuse to load as a list in embeds: fall back to the seed clip
                         activePlaylistId = null;
                         ytPlayer.loadVideoById(videoId);
-                        toast('Esse Mix não abriu como lista; toquei o clipe inicial. Dica: use "Salvar na playlist" no YouTube e cole o link PL...', 'err', 6500);
+                        toast('Esse radio voltou so com a musica inicial. Tente outra estacao.', 'err', 6000);
                     }
                 } catch (err) { /* ignore */ }
             }, 2500);
@@ -2655,6 +2842,8 @@
         savePlaylist();
         renderPlaylist();
     });
+
+    $('btn-radio-random').addEventListener('click', randomStation);
 
     $('btn-site-grid').addEventListener('click', () => {
         if (playlist.length && !confirm('Isso troca a fila deste aparelho pela grade publicada no site. Continuar?')) return;
@@ -2790,6 +2979,7 @@
     $('fs-prev').addEventListener('click', prevTrack);
     $('btn-toggle-lyrics').addEventListener('click', toggleLyrics);
     $('fs-lyr').addEventListener('click', toggleLyrics);
+    $('fs-radio').addEventListener('click', randomStation);
     $('btn-aspect').addEventListener('click', toggleAspect);
 
     $('btn-toggle-sidebar').addEventListener('click', () => {
@@ -2961,6 +3151,14 @@
                 e.preventDefault(); prevTrack(); break;
             case 'l': case 'L': case 'ContextMenu':
                 e.preventDefault(); toggleLyrics(); break;
+            case 'r': case 'R':
+                e.preventDefault(); randomStation(); break;
+            case 't': case 'T':
+                e.preventDefault();
+                cfg.tvMode = !cfg.tvMode;
+                saveCfg(); applyCfg(); pushCfgToInputs();
+                toast('Modo TV ' + (cfg.tvMode ? 'ligado' : 'desligado') + '.');
+                break;
             case 'a': case 'A': case 'ArrowDown':
                 e.preventDefault(); toggleAspect(); break;
             case 'ArrowUp':
@@ -2993,7 +3191,7 @@
        19. BOOT
        ========================================================= */
 
-    if (!savedPlaylist) loadSiteGrid(false);
+    loadSiteGrid(false);
 
     renderLogo();
     pushCfgToInputs();

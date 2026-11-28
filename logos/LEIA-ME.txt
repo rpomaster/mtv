@@ -1,0 +1,31 @@
+PASTA DE LOGOS
+==============
+
+Coloque aqui as imagens que voce quer que apareçam no canto da tela.
+PNG com fundo transparente fica melhor; WebP e GIF animado tambem valem.
+
+Depois liste os arquivos no playlist.json, assim:
+
+    "logos": [
+      "logos/logo1.png",
+      "logos/logo2.png",
+      "logos/logo3.png"
+    ],
+
+Publique, e todos os aparelhos passam a usar esses logos - inclusive a
+Fire TV. Na aba "Logo & TV" voce escolhe o comportamento:
+
+    Sempre o mesmo logo    -> usa o primeiro da lista
+    Trocar a cada clipe    -> vai rodando a lista, um por musica
+    Sortear ao abrir       -> escolhe um e mantem durante a sessao
+
+DICAS
+-----
+- Deixe cada arquivo abaixo de ~300 KB; sao varios carregando na TV.
+- Imagem quadrada ou mais larga que alta funciona melhor; o tamanho na
+  tela voce ajusta pelo slider, nao precisa redimensionar o arquivo.
+- Se um arquivo estiver com o nome errado na lista, o site avisa e volta
+  para o logo embutido, sem quebrar nada.
+- Um logo enviado pelo botao "Escolher imagem..." vale SO naquele
+  aparelho e tem prioridade sobre estes. O botao de reset ao lado limpa
+  essa escolha e devolve o controle para a pasta.

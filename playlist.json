@@ -1,5 +1,40 @@
 {
-  "_leia_me": "Esta e a grade padrao do site: todo aparelho que abrir pela primeira vez comeca com ela. Para trocar, use o botao 💾 na aba Playlist do seu PC, abra o .json baixado, copie a parte \"playlist\" para ca e publique de novo.",
+  "_leia_me": "Este arquivo manda em TODOS os aparelhos que abrem o site. radio = estacoes (o site sorteia uma ao abrir). programas = selos sorteados no canto direito. logos = imagens da pasta logos/. playlist = a fila fixa, usada quando voce nao quer radio.",
+
+  "radio": [
+    {
+      "videoId": "vabnZ9-ex7o",
+      "nome": "Grunge & Rock 90s",
+      "descricao": "comeca em Nirvana - Come As You Are"
+    },
+    {
+      "videoId": "I6kfin-UeAQ",
+      "nome": "Punk / Skate",
+      "descricao": "comeca em blink-182 - Josie"
+    },
+    {
+      "videoId": "6fVE8kSM43I",
+      "nome": "Metal",
+      "descricao": "comeca em Slipknot - Duality"
+    },
+    {
+      "videoId": "eBG7P-K-r1Y",
+      "nome": "Alternativo",
+      "descricao": "comeca em Foo Fighters - Everlong"
+    }
+  ],
+
+  "programas": [
+    "DISK MTV",
+    "AO VIVO",
+    "ESTREIA",
+    "EXCLUSIVO",
+    "PEDIDOS",
+    "CLASSICO"
+  ],
+
+  "logos": [],
+
   "playlist": [
     {
       "videoId": "I6kfin-UeAQ",

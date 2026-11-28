@@ -95,6 +95,8 @@ atraso tem controles deslizantes na mesma aba.
   L  .... liga/desliga a legenda
   A  .... alterna 4:3 e 16:9
   N  .... proximo clipe      P .... clipe anterior
+  R  .... troca de estacao do radio
+  T  .... liga/desliga o Modo TV (botoes grandes)
   ESPACO  play/pause (no modo sincronizar, marca o verso)
   [ e ]   atrasa / adianta a letra em 0,2s
 
@@ -139,3 +141,38 @@ Na pasta do projeto:
     git commit -m "o que mudou"
     git push
 Um minuto depois o site ja esta atualizado.
+
+
+===========================================================
+6) RADIO, LOGOS E PROGRAMAS
+===========================================================
+RADIO (o jeito "liga e deixa tocando")
+Cada estacao parte de uma musica e o YouTube emenda sozinho dezenas de
+clipes parecidos - o mesmo Mix do app do YouTube. Num aparelho novo o
+site ja abre sorteando uma estacao. Tecla R (ou o botao na aba
+Links/Mix) troca de estacao a qualquer momento.
+
+Para criar ou mudar estacoes, edite a parte "radio" do playlist.json:
+
+    "radio": [
+      { "videoId": "ID_DO_VIDEO",
+        "nome": "Nome da estacao",
+        "descricao": "comeca em Fulano - Musica" }
+    ],
+
+O videoId e aquele pedaco depois de "v=" no link do YouTube.
+
+PROGRAMAS SORTEADOS
+A lista "programas" do playlist.json alimenta o selo do canto direito.
+Com "Sortear o programa a cada clipe" ligado, ele muda a cada musica.
+
+LOGOS
+Coloque PNGs na pasta logos/ e liste em "logos" no playlist.json.
+Na aba Logo & TV voce escolhe: sempre o mesmo, trocar a cada clipe, ou
+sortear ao abrir. Vale para todos os aparelhos de uma vez.
+Um logo enviado pelo botao "Escolher imagem..." vale so naquele
+aparelho e tem prioridade; o botao de reset devolve o da pasta.
+
+MODO TV
+Tecla T. Botoes e textos maiores e uma margem nas bordas, por causa do
+corte que a TV faz na imagem. Ligue na Fire TV.
