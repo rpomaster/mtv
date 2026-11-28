@@ -1393,27 +1393,32 @@
             <!-- TAB 6: FIRE TV -->
             <div class="tab-content" id="tab-firetv">
                 <div class="help-box">
-                    O controle do Fire TV já funciona aqui: <strong>Cima</strong> = créditos, <strong>Baixo</strong> = 4:3/16:9, <strong>Direita/Esquerda</strong> = troca de clipe, <strong>Play/Pause</strong> ou <strong>OK</strong> = pausa, <strong>Menu</strong> = liga/desliga a letra.
+                    O controle do Fire TV já funciona aqui: <strong>Cima</strong> = créditos, <strong>Baixo</strong> = 4:3/16:9, <strong>Direita/Esquerda</strong> = troca de clipe, <strong>OK</strong> = aperta o botão selecionado, <strong>Play/Pause</strong> = pausa, <strong>Menu</strong> = liga/desliga a letra.
                 </div>
-                <div class="section-title">Opção 1 — servir do seu PC (mais fácil)</div>
+                <div class="section-title">Na Fire TV (jeito definitivo)</div>
                 <ol class="ol-help">
-                    <li>No PC, dentro da pasta do MTV, rode:<br><code>python -m http.server 8090 --bind 0.0.0.0</code></li>
-                    <li>Descubra o IP do PC com <code>ipconfig</code> (algo como <code>192.168.0.15</code>).</li>
-                    <li>No Fire TV, instale o navegador <strong>Amazon Silk</strong> (grátis na loja) e abra:<br><code>http://192.168.0.15:8090/mtv_visualizer.html</code></li>
-                    <li>No Silk, aperte o botão de <strong>tela cheia</strong> (ou a tecla F) e pronto.</li>
+                    <li>Instale o navegador <strong>Amazon Silk</strong> (grátis, na loja da Amazon).</li>
+                    <li>Abra e digite uma única vez:<br><code>rpomaster.github.io/mtv</code></li>
+                    <li>Salve nos <strong>favoritos</strong>. Das próximas vezes é só abrir o favorito.</li>
+                    <li>Use o menu do Silk para entrar em tela cheia.</li>
                 </ol>
-                <div class="help-box warn" style="margin-top:12px;">
-                    Nessa opção o PC precisa ficar ligado, e o Windows Firewall vai pedir para liberar a porta 8090 na primeira vez — autorize em <strong>Redes privadas</strong>.
+                <div class="help-box">
+                    O PC não precisa ficar ligado, e o site abre em <strong>https</strong> — que é o que costuma liberar os clipes oficiais. Se ainda assim aparecer "vídeo não disponível", ligue <strong>"Solicitar site para computador"</strong> no menu do Silk e recarregue.
                 </div>
-                <div class="section-title">Opção 2 — link na internet (PC desligado)</div>
+                <div class="section-title">A grade de todos os aparelhos</div>
+                <div class="help-box">
+                    O arquivo <code>playlist.json</code>, publicado junto com o site, é a programação que todo aparelho novo recebe. Monte a fila aqui no PC, clique em 💾 na aba Playlist e passe a parte <code>"playlist"</code> do arquivo baixado para o <code>playlist.json</code> do repositório. Na TV, o botão 📥 puxa a grade atualizada.
+                </div>
+                <div class="section-title">Rodando direto do PC (sem internet)</div>
                 <ol class="ol-help">
-                    <li>Renomeie o arquivo para <code>index.html</code>.</li>
-                    <li>Abra <code>app.netlify.com/drop</code> e arraste a pasta para lá.</li>
-                    <li>Ele devolve um link fixo; abra esse link no Silk do Fire TV.</li>
+                    <li>No PC, rode o <code>Iniciar_MTV_Windows.bat</code> e deixe a janela preta aberta.</li>
+                    <li>Descubra o IP do PC com <code>ipconfig</code>.</li>
+                    <li>Na TV, abra <code>http://SEU_IP:8090</code></li>
                 </ol>
-                <div class="help-box warn" style="margin-top:12px;">
-                    Lembre que as playlists e letras ficam salvas <strong>no navegador de cada aparelho</strong>. Para levar a sua fila do PC para a TV, use o botão 💾 na aba Playlist e o 📂 na TV.
+                <div class="help-box warn">
+                    Nesse modo o PC precisa ficar ligado e o endereço é <code>http</code> simples, que o YouTube costuma recusar. Sirva como plano B.
                 </div>
+            
             </div>
         </aside>
     </div>

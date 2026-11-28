@@ -5,12 +5,16 @@
 
 COMO ABRIR
 ----------
-De dois cliques em "Iniciar_MTV_Windows.bat".
-Ele sobe um servidor local (http://localhost:8090) e abre o navegador.
-Abrir o HTML direto com dois cliques tambem funciona, mas varios
-clipes oficiais (VEVO) sao bloqueados pelo YouTube nesse modo.
+NA INTERNET (de qualquer lugar, inclusive na Fire TV):
 
-O arquivo antigo esta guardado em: backup_versao_anterior\
+    https://rpomaster.github.io/mtv/
+
+NO PC, sem internet: de dois cliques em "Iniciar_MTV_Windows.bat".
+Ele sobe um servidor local (http://localhost:8090) e abre o navegador.
+
+O arquivo principal agora se chama index.html (era mtv_visualizer.html);
+foi so para o endereco do site ficar curto.
+A versao antiga esta guardada em: backup_versao_anterior\
 
 
 ===========================================================
@@ -109,3 +113,29 @@ CONTROLE DO FIRE TV
   salvas continuam funcionando normalmente.
 - As letras vem do LRCLIB ou do arquivo que voce mesmo carregar;
   o programa nao guarda nenhuma letra dentro dele.
+
+
+===========================================================
+5) O SITE NA INTERNET
+===========================================================
+Endereco: https://rpomaster.github.io/mtv/
+Repositorio: https://github.com/rpomaster/mtv
+
+E publico: quem tiver o link abre. Nao tem nada seu la dentro - suas
+playlists, letras e ajustes ficam no navegador de cada aparelho.
+
+A GRADE PADRAO (playlist.json)
+Todo aparelho que abre o site pela primeira vez recebe a programacao
+do arquivo playlist.json. Para trocar:
+  1. Monte a fila como quiser aqui no PC.
+  2. Clique no botao 💾 da aba Playlist (baixa um .json).
+  3. Copie a parte "playlist" do arquivo baixado para dentro do
+     playlist.json do repositorio e publique.
+  4. Nos outros aparelhos, o botao 📥 puxa a grade nova.
+
+PARA PUBLICAR UMA ATUALIZACAO
+Na pasta do projeto:
+    git add -A
+    git commit -m "o que mudou"
+    git push
+Um minuto depois o site ja esta atualizado.
